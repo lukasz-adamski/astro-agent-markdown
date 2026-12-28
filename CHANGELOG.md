@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 - On-demand pages with characters outside Latin-1 in their path no longer fail with a 500 error. Paths in `Link` headers are percent-encoded, which also keeps a requested path from adding link parameters.
 - `/page.md` works for pages of dynamic on-demand routes such as `/blog/[slug].astro`. These routes capture the URL before the injected `.md` route and answered with HTML for the slug `page.md`.
