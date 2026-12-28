@@ -50,6 +50,35 @@ describe('match', () => {
 	});
 });
 
+describe('paths outside ASCII', () => {
+	const local = createRequestHandler({ ...config, site: undefined });
+
+	it('encodes the alternate link', () => {
+		const link = (path: string) =>
+			handler.decorateHtmlResponse(html(''), new URL(`https://example.com/docs${path}`)).headers.get('link');
+		expect(link('/żółw/')).toBe('</docs/%C5%BC%C3%B3%C5%82w.md>; rel="alternate"; type="text/markdown"');
+		expect(link('/a%3E;%20rel=x')).toBe('</docs/a%3E;%20rel=x.md>; rel="alternate"; type="text/markdown"');
+	});
+
+	it('encodes the canonical link, with and without `site`', async () => {
+		const url = new URL('https://example.com/docs/żółw.md');
+		for (const [target, origin] of [
+			[handler, 'https://example.com'],
+			[local, ''],
+		] as const) {
+			const match = target.match(url, null);
+			if (!match) throw new Error('Expected a match');
+			const response = await target.toMarkdownResponse(html('<p>x</p>'), match);
+			expect(response.headers.get('link')).toBe(`<${origin}/docs/%C5%BC%C3%B3%C5%82w/>; rel="canonical"`);
+		}
+	});
+
+	it('keeps the encoding of the page URL', () => {
+		const match = handler.match(new URL('https://example.com/docs/a%252Fb%25.md'), null);
+		expect(match?.pageUrl.pathname).toBe('/docs/a%252Fb%25/');
+	});
+});
+
 describe('toMarkdownResponse', () => {
 	const match = handler.match(new URL('https://example.com/docs/a/'), 'text/markdown');
 	if (!match) throw new Error('Expected a match');

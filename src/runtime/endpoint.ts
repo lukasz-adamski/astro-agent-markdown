@@ -1,7 +1,7 @@
-import { config, onDemandRoutes } from 'virtual:astro-agent-markdown/config';
+import { config, pageRoutes } from 'virtual:astro-agent-markdown/config';
 import type { APIRoute } from 'astro';
 import { createRequestHandler } from '../core/http.js';
-import { stripBase } from '../core/routing.js';
+import { notFound, renderMarkdown } from './extension.js';
 
 const handler = createRequestHandler(config);
 
@@ -13,9 +13,6 @@ export const prerender = false;
  */
 export const GET: APIRoute = async (context) => {
 	const match = handler.match(context.url, null);
-	const pathname = match && stripBase(match.pageUrl.pathname, config.base);
-	if (match?.via !== 'extension' || !pathname || !onDemandRoutes.some((route) => route.test(pathname))) {
-		return new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-	}
-	return handler.toMarkdownResponse(await context.rewrite(match.pageUrl), match);
+	const response = match && (await renderMarkdown(context, handler, match, config.base, pageRoutes));
+	return response || notFound();
 };

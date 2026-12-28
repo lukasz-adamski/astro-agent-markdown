@@ -11,6 +11,7 @@ import {
 	resolveLlmsTxtFiles,
 	resolveOptions,
 } from './options.js';
+import type { PageRoute } from './runtime/extension.js';
 
 const NAME = 'astro-agent-markdown';
 const VIRTUAL_CONFIG = 'virtual:astro-agent-markdown/config';
@@ -29,7 +30,7 @@ export default function agentMarkdown(userOptions: AgentMarkdownOptions = {}): A
 	let llmsTxtFiles: LlmsTxtFile[] = [];
 	let buildOutput: 'static' | 'server' = 'static';
 	let markdownRoutes: RegExp[] = [];
-	let onDemandRoutes: RegExp[] = [];
+	let pageRoutes: PageRoute[] = [];
 
 	return {
 		name: NAME,
@@ -44,7 +45,7 @@ export default function agentMarkdown(userOptions: AgentMarkdownOptions = {}): A
 				}
 				updateConfig({
 					vite: {
-						plugins: [virtualConfigPlugin(() => ({ config: handlerConfig, isDev: command === 'dev', onDemandRoutes }))],
+						plugins: [virtualConfigPlugin(() => ({ config: handlerConfig, isDev: command === 'dev', pageRoutes }))],
 						ssr: { noExternal: [NAME] },
 					},
 				});
@@ -67,9 +68,9 @@ export default function agentMarkdown(userOptions: AgentMarkdownOptions = {}): A
 				markdownRoutes = routes
 					.filter((route) => route.pattern.includes('.md') && route.pattern !== MARKDOWN_ROUTE)
 					.map((route) => route.patternRegex);
-				onDemandRoutes = routes
-					.filter((route) => route.type === 'page' && !route.isPrerendered)
-					.map((route) => route.patternRegex);
+				pageRoutes = routes
+					.filter((route) => route.type === 'page' && !route.pattern.includes('.md'))
+					.map((route) => ({ pattern: route.pattern, regex: route.patternRegex, prerendered: route.isPrerendered }));
 			},
 
 			'astro:server:setup': ({ server, logger }) => {
@@ -148,24 +149,24 @@ function createHandlerConfig(options: ResolvedOptions, config: AstroConfig): Han
 interface RuntimeConfig {
 	config: HandlerConfig | undefined;
 	isDev: boolean;
-	onDemandRoutes: RegExp[];
+	pageRoutes: PageRoute[];
 }
 
 /** Exposes the configuration to the on-demand middleware and endpoint. */
 function virtualConfigPlugin(getRuntimeConfig: () => RuntimeConfig): VitePlugin {
 	const resolvedId = `\0${VIRTUAL_CONFIG}`;
-	const serializeRegExp = ({ source, flags }: RegExp) =>
-		`new RegExp(${JSON.stringify(source)}, ${JSON.stringify(flags)})`;
+	const serializeRoute = ({ pattern, regex, prerendered }: PageRoute) =>
+		`{ pattern: ${JSON.stringify(pattern)}, regex: new RegExp(${JSON.stringify(regex.source)}, ${JSON.stringify(regex.flags)}), prerendered: ${prerendered} }`;
 	return {
 		name: `${NAME}:config`,
 		resolveId: (id: string) => (id === VIRTUAL_CONFIG ? resolvedId : undefined),
 		load: (id: string) => {
 			if (id !== resolvedId) return undefined;
-			const { config, isDev, onDemandRoutes } = getRuntimeConfig();
+			const { config, isDev, pageRoutes } = getRuntimeConfig();
 			return [
 				`export const config = ${JSON.stringify(config)};`,
 				`export const isDev = ${isDev};`,
-				`export const onDemandRoutes = [${onDemandRoutes.map(serializeRegExp).join(', ')}];`,
+				`export const pageRoutes = [${pageRoutes.map(serializeRoute).join(', ')}];`,
 			].join('\n');
 		},
 	};

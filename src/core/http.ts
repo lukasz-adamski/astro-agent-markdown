@@ -65,8 +65,10 @@ export function createRequestHandler(config: HandlerConfig, hooks?: ConversionHo
 
 			if (pathname.endsWith('.md')) {
 				const page = fromMarkdownPath(pathname);
-				if (!isIncluded(page)) return null;
-				const pageUrl = new URL(`${toPagePath(page, config)}${url.search}`, url);
+				// Built from the encoded pathname, as decoding is lossy: `%2F` and `%252F` both become `%2F`.
+				const encoded = stripBase(url.pathname, config.base);
+				if (!encoded?.endsWith('.md') || !isIncluded(page)) return null;
+				const pageUrl = new URL(`${toPagePath(fromMarkdownPath(encoded), config)}${url.search}`, url);
 				return { pathname: page, pageUrl, via: 'extension' };
 			}
 
@@ -95,8 +97,7 @@ export function createRequestHandler(config: HandlerConfig, hooks?: ConversionHo
 			headers.set('content-type', 'text/markdown; charset=utf-8');
 			appendVary(headers, 'Accept');
 			if (match.via === 'extension') {
-				const page = toPagePath(match.pathname, config);
-				headers.append('link', `<${config.site ? new URL(page, config.site).href : page}>; rel="canonical"`);
+				headers.append('link', `<${config.site ? new URL(pathname, config.site).href : pathname}>; rel="canonical"`);
 			}
 			if (config.contentSignal && !headers.has('content-signal')) {
 				headers.set('content-signal', config.contentSignal);
@@ -112,7 +113,9 @@ export function createRequestHandler(config: HandlerConfig, hooks?: ConversionHo
 			const headers = new Headers(response.headers);
 			if (config.contentNegotiation) appendVary(headers, 'Accept');
 			if (config.alternateLink) {
-				const href = withBase(toMarkdownPath(pathname, config.outputPath), config.base);
+				// Header values must be ASCII, so the link keeps the encoding of the request.
+				const encoded = stripBase(url.pathname, config.base) ?? pathname;
+				const href = withBase(toMarkdownPath(encoded, config.outputPath), config.base);
 				headers.append('link', `<${href}>; rel="alternate"; type="text/markdown"`);
 			}
 			return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
