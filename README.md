@@ -318,6 +318,10 @@ Plugins can read the page metadata from `file.data.page`.
 
 The on-demand middleware runs inside your server bundle. Functions can't be serialized into it. So `rehypePlugins`, `remarkPlugins` and `transform` apply to the build and to `astro dev`, but not to server-rendered pages. All other options apply everywhere. The integration warns about this when you use both.
 
+### Dynamic routes
+
+A dynamic on-demand page such as `/blog/[slug].astro` also matches `/blog/post.md`. The middleware treats that URL as the Markdown version of `/blog/post`, so the page never receives a slug ending in `.md`. If a page needs such slugs, add its path to `exclude`. Endpoints that serve `.md` files themselves are not affected.
+
 ### On-demand pages in static projects
 
 With `output: 'static'`, the default, you can still render some pages on demand with an adapter and `export const prerender = false`. `middleware: 'auto'` doesn't cover this case. The `/[...path].md` route is itself rendered on demand, so injecting it would turn every static project with an adapter into a server build. Opt in explicitly:

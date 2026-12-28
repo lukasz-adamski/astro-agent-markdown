@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- On-demand pages with characters outside Latin-1 in their path no longer fail with a 500 error. Paths in `Link` headers are percent-encoded, which also keeps a requested path from adding link parameters.
+- `/page.md` works for pages of dynamic on-demand routes such as `/blog/[slug].astro`. These routes capture the URL before the injected `.md` route and answered with HTML for the slug `page.md`.
+- Updated dependencies. Refresh your lockfile to get parse5 8.1.1, which fixes a denial of service ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)).
+
 ## 0.2.1
 
 - The generated Cloudflare Worker adds `charset=utf-8` to `.md` and `.txt` files, which Workers static assets serve without one in production. Clients such as Python's `requests` decoded them as ISO-8859-1. Remove `!/*.md` from `run_worker_first` so `.md` files reach the Worker.

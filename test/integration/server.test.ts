@@ -46,6 +46,37 @@ describe('on-demand rendering', () => {
 		expect(body).not.toContain('Menu');
 	});
 
+	it('serves /page.md for dynamic routes, which capture it before the injected route', async () => {
+		const response = await get('/users/abc.md');
+		expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+		expect(response.headers.get('link')).toContain('rel="canonical"');
+		expect(await response.text()).toContain('# User abc\n');
+	});
+
+	it('supports paths outside ASCII', async () => {
+		const path = `/users/${encodeURIComponent('żółw')}`;
+		const page = await get(path);
+		expect(page.status).toBe(200);
+		expect(page.headers.get('link')).toBe(`<${path}.md>; rel="alternate"; type="text/markdown"`);
+		expect(await (await get(`${path}.md`)).text()).toContain('# User żółw\n');
+		expect(await (await get(`/${encodeURIComponent('zażółć')}.md`)).text()).toContain('# Static route\n');
+	});
+
+	it('leaves dynamic endpoints serving .md files alone', async () => {
+		expect(await (await get('/files/readme.md')).text()).toBe('file readme.md');
+	});
+
+	it('answers 404 for opted-out prerendered pages below a dynamic route', async () => {
+		expect((await get('/users/hidden')).status).toBe(200);
+		expect((await get('/users/hidden.md')).status).toBe(404);
+	});
+
+	it('applies the middleware of the project to .md URLs', async () => {
+		for (const path of ['/users/secret', '/users/secret.md', '/admin', '/admin.md']) {
+			expect((await get(path)).status, path).toBe(401);
+		}
+	});
+
 	it('returns 404 for unknown pages when the 404 page is prerendered', async () => {
 		const missing = await get('/missing.md');
 		expect(missing.status).toBe(404);
