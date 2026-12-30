@@ -6,5 +6,5 @@
 
 - [ ] Tests cover the change (`pnpm test`)
 - [ ] `pnpm lint` and `pnpm typecheck` pass
-- [ ] README updated if options or behavior changed
+- [ ] README or `docs/` updated if options or behavior changed
 - [ ] CHANGELOG entry added under "Unreleased"

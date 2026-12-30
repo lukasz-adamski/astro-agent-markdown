@@ -36,7 +36,7 @@ export async function writeCloudflareFiles({
 	}
 	if (!cloudflare.worker) {
 		logger.info(
-			'Cloudflare static assets serve .md and .txt files without `charset=utf-8`. See "Cloudflare without a Worker" in the README for the zone rules that add it.',
+			'Cloudflare static assets serve .md and .txt files without `charset=utf-8`. Zone rules can add it: https://github.com/lukasz-adamski/astro-agent-markdown/blob/main/docs/cloudflare.md#without-a-worker',
 		);
 		return;
 	}

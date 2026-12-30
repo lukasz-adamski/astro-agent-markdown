@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The README is shorter. The full reference moved to [`docs/`](https://github.com/lukasz-adamski/astro-agent-markdown/tree/main/docs), and the build log about the missing charset links to it.
+- Corrected the advice for Vercel: rewrites in `vercel.json` can't negotiate Markdown for prerendered pages, because static files take precedence. Use Routing Middleware.
+
 ## 0.3.0
 
 This release changes the generated Markdown. Review the output of your pages after upgrading.
