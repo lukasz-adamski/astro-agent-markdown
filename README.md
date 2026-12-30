@@ -347,7 +347,7 @@ agentMarkdown({ middleware: true });
 
 ### Content negotiation on static hosts
 
-A static host serves files and ignores `Accept`, so negotiation needs something in front of it. For prerendered pages, the `.md` files cover most agents. If you also need `Accept: text/markdown` on prerendered URLs, add a rewrite at your host or edge (a Netlify Edge Function, a Vercel rewrite with a `has` header condition, and so on). The rewrite should map `/docs/intro/` to `/docs/intro.md` when the header asks for Markdown. On Cloudflare, the [`cloudflare` option](#cloudflare-workers) does this for you, or you can use [zone rules without a Worker](#cloudflare-without-a-worker).
+A static host serves files and ignores `Accept`, so negotiation needs something in front of it. For prerendered pages, the `.md` files cover most agents. If you also need `Accept: text/markdown` on prerendered URLs, run code in front of the static files that maps `/docs/intro/` to `/docs/intro.md` when the header asks for Markdown: [Routing Middleware](https://vercel.com/docs/routing-middleware) on Vercel, or an [Edge Function](https://docs.netlify.com/build/edge-functions/overview/) on Netlify. Rewrites in `vercel.json` don't work for this, because Vercel looks for a static file first and finds the HTML page. Send `Vary: Accept` with both versions, so caches keep them apart. On Cloudflare, the [`cloudflare` option](#cloudflare-workers) does this for you, or you can use [zone rules without a Worker](#cloudflare-without-a-worker).
 
 The same applies to prerendered pages in a project with an adapter. The host serves their HTML before Astro runs.
 
@@ -359,9 +359,9 @@ With `cloudflare: true`, a static build writes three extra files to `dist/`:
 | --- | --- |
 | `_headers` | A `/*.md` rule with `Content-Signal`, when `contentSignal` is set. Appended to your own `public/_headers` if you have one. |
 | `_worker.js` | A Worker that serves the page's Markdown file for `Accept: text/markdown` and adds `Vary: Accept` to HTML. It also completes the headers of static files: `charset=utf-8` on `.md` and `.txt` files and a canonical `Link` from each `.md` file to its page. It imports `astro-agent-markdown/cloudflare`, which Wrangler bundles (about 6 KiB). |
+| `.assetsignore` | Lists `_worker.js`, so the Worker isn't uploaded as a public file. |
 
 Static assets serve `.md` and `.txt` files as `text/markdown` and `text/plain` without a `charset` in production (`wrangler dev` adds one). The files are UTF-8, but clients that follow the HTTP defaults, such as Python's `requests`, decode them as ISO-8859-1 and garble every non-ASCII character. A `Content-Type` line in `_headers` can't fix this: its rules also apply to the HTML 404 page of a missing file. The Worker, or the zone rules [below](#cloudflare-without-a-worker), add the charset to successful responses only.
-| `.assetsignore` | Lists `_worker.js`, so the Worker isn't uploaded as a public file. |
 
 Point Wrangler at the generated Worker. `run_worker_first` sends page, `.md` and `.txt` requests to the Worker, while scripts and styles are still served directly as free static requests:
 
