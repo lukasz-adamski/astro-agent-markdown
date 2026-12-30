@@ -208,6 +208,37 @@ describe('task lists', () => {
 	});
 });
 
+describe('adjacent elements', () => {
+	it('separates screen-reader text from the text next to it', async () => {
+		const html = page(
+			'<main><p><span><span><span class="sr-only">Directory</span><svg></svg></span>src</span></p></main>',
+		);
+		expect(await convert(html)).toBe('Directory src\n');
+	});
+
+	it('separates a link from the element after it', async () => {
+		const html = page('<main><div><span><a href="/b/"><span>Link B</span></a><span>Desc B</span></span></div></main>');
+		expect(await convert(html)).toBe('[Link B](/b/) Desc B\n');
+	});
+
+	it('moves a space at the end of a link after it', async () => {
+		const html = page('<main><p><a href="/b/"><span>Link B </span></a><span>Desc B</span></p></main>');
+		expect(await convert(html)).toBe('[Link B](/b/) Desc B\n');
+	});
+
+	it('leaves code and footnote markers alone', async () => {
+		const html = page(
+			'<main><p><code><a href="/t">Foo</a><span>Bar</span></code></p><p><a href="/n">Note</a><sup>1</sup></p></main>',
+		);
+		expect(await convert(html)).toBe('`FooBar`\n\n[Note](/n)1\n');
+	});
+
+	it('leaves words split by markup alone', async () => {
+		const html = page('<main><p><a href="/p">plugin</a>s, <b>bo</b><i>ld</i>, <span>H</span><span>i</span></p></main>');
+		expect(await convert(html)).toBe('[plugin](/p)s, **bo**_ld_, Hi\n');
+	});
+});
+
 describe('page opt-out', () => {
 	it('skips pages with data-markdown-ignore on <body>', async () => {
 		const html = '<html><head><title>x</title></head><body data-markdown-ignore><p>x</p></body></html>';

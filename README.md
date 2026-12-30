@@ -63,7 +63,7 @@ Every page goes through the same pipeline:
 1. The rendered HTML is parsed. Metadata is read from `<head>`.
 2. The main content is selected (`contentSelector`). Everything else is dropped.
 3. Non-content elements are removed (`removeSelectors`), except those you keep (`keepSelectors`).
-4. The markup is normalized: code languages, heading permalinks, asides, definition lists, empty formatting, relative URLs.
+4. The markup is normalized: code languages, heading permalinks, asides, definition lists, empty formatting, missing spaces between elements, relative URLs.
 5. The result is converted to Markdown, and frontmatter and JSON-LD are added.
 
 ### Example

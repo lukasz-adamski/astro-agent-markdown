@@ -3,6 +3,7 @@ import { select, selectAll } from 'hast-util-select';
 import { toString as hastToString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import { findTabs, labelTabPanels, revealCollapsed } from './collapsed.js';
+import { separateAdjacent } from './spacing.js';
 import { resolveUrl } from './urls.js';
 
 const URL_ATTRIBUTES: Record<string, string[]> = {
@@ -94,9 +95,10 @@ export function selectContent(
  * annotates highlighted code blocks with their language, drops heading
  * permalinks, turns asides into labelled blockquotes and definition lists into
  * `**term**: details` lines, drops links and formatting left empty after
- * cleanup and resolves URLs.
+ * cleanup, separates elements that styles set apart and resolves URLs.
  */
 export function normalizeContent(tree: Root, base: URL | undefined): void {
+	separateAdjacent(tree, { phrasing: PHRASING, isVisuallyHidden });
 	visit(tree, 'element', (node, index, parent) => {
 		if (HEADINGS.has(node.tagName)) {
 			unwrapFragmentLinks(node);
@@ -177,9 +179,12 @@ function hasVisibleText(element: Element): boolean {
 	return element.children.some((child) => {
 		if (child.type === 'text') return child.value.trim() !== '';
 		if (child.type !== 'element' || child.properties.ariaHidden === 'true') return false;
-		const hidden = classList(child).some((name) => VISUALLY_HIDDEN.has(name));
-		return !hidden && hasVisibleText(child);
+		return !isVisuallyHidden(child) && hasVisibleText(child);
 	});
+}
+
+function isVisuallyHidden(element: Element): boolean {
+	return classList(element).some((name) => VISUALLY_HIDDEN.has(name));
 }
 
 /** Shiki and Expressive Code expose the language as `data-language` on `<pre>`. */

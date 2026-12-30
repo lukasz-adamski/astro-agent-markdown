@@ -5,6 +5,7 @@
 - Content behind a click is kept: inactive tab panels (`[role="tabpanel"]`) and panels controlled by an `aria-expanded` element through `aria-controls`, such as FAQ answers. They were removed as `[hidden]`. Menus, dialogs, list boxes and other hidden elements are still removed.
 - Tab panels start with the name of their tab (`**pnpm**`), which replaces the list of tabs.
 - Task lists keep their state (`- [x] Done`). Checkboxes are kept in `.task-list-item` elements, and in list items when they are `disabled`. Others, such as filters, are still removed.
+- Adjacent elements that styles set apart are separated by a space: screen-reader text and the word next to it (`Directory src` instead of `Directorysrc`), and a link and the element after it when their parent has no text of its own (link cards).
 
 ## 0.2.2
 
