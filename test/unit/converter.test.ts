@@ -191,6 +191,23 @@ describe('content revealed by a click', () => {
 	});
 });
 
+describe('task lists', () => {
+	it('keeps the state of tight and loose items', async () => {
+		const item = (checked: string, text: string) =>
+			`<li class="task-list-item"><input type="checkbox" ${checked} disabled> ${text}</li>`;
+		expect(await convert(page(`<main><ul>${item('checked', 'Done')}${item('', 'Todo')}</ul></main>`))).toBe(
+			'- [x] Done\n- [ ] Todo\n',
+		);
+		const loose = '<ul><li><p><input type="checkbox" checked disabled> Done</p></li><li><p>Plain</p></li></ul>';
+		expect(await convert(page(`<main>${loose}</main>`))).toBe('- [x] Done\n\n- Plain\n');
+	});
+
+	it('removes interactive checkboxes such as filters', async () => {
+		const html = page('<main><ul><li><input type="checkbox" name="color"> Red</li></ul></main>');
+		expect(await convert(html)).toBe('- Red\n');
+	});
+});
+
 describe('page opt-out', () => {
 	it('skips pages with data-markdown-ignore on <body>', async () => {
 		const html = '<html><head><title>x</title></head><body data-markdown-ignore><p>x</p></body></html>';

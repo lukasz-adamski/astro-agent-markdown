@@ -179,7 +179,7 @@ Built-in removal list ([`DEFAULT_REMOVE_SELECTORS`](src/core/selectors.ts)):
 - hidden content: `[hidden]`, `[aria-hidden="true"]`, except [content behind a click](#tabs-and-accordions)
 - anything marked `[data-markdown-ignore]`
 
-Built-in keep list ([`DEFAULT_KEEP_SELECTORS`](src/core/selectors.ts)): buttons that label content, meaning buttons inside headings, accordion triggers (`[aria-expanded]`) and tabs (`[role="tab"]`). An FAQ question rendered as `<h3><button>…</button></h3>` stays in the heading. Buttons outside text, such as a row of tabs, become separate lines. Hidden and `[data-markdown-ignore]` buttons are still removed.
+Built-in keep list ([`DEFAULT_KEEP_SELECTORS`](src/core/selectors.ts)): buttons that label content, meaning buttons inside headings, accordion triggers (`[aria-expanded]`) and tabs (`[role="tab"]`). An FAQ question rendered as `<h3><button>…</button></h3>` stays in the heading. Buttons outside text, such as a row of tabs, become separate lines. The checkboxes of task lists are kept too: those in `.task-list-item`, and `disabled` ones in a list item. Hidden and `[data-markdown-ignore]` elements are still removed.
 
 #### Tabs and accordions
 

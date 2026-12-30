@@ -50,10 +50,14 @@ const HIDDEN = '[hidden], [aria-hidden="true"], [data-markdown-ignore]';
 
 /**
  * Elements exempt from removal: buttons whose text labels content, such as
- * accordion and tab triggers or disclosure buttons inside headings.
+ * accordion and tab triggers or disclosure buttons inside headings, and the
+ * checkboxes of task lists. Rendered Markdown disables them, unlike filters.
  */
 export const DEFAULT_KEEP_SELECTORS = [
 	`:is(h1, h2, h3, h4, h5, h6) button:not(${HIDDEN})`,
 	`button[aria-expanded]:not(${HIDDEN})`,
 	`button[role="tab"]:not(${HIDDEN})`,
+	`.task-list-item input[type="checkbox"]:not(${HIDDEN})`,
+	`li > input[type="checkbox"][disabled]:not(${HIDDEN})`,
+	`li > p > input[type="checkbox"][disabled]:not(${HIDDEN})`,
 ];
