@@ -272,6 +272,12 @@ export interface AgentMarkdownOptions {
 	 */
 	frontmatter?: boolean | FrontmatterField[];
 	/**
+	 * Convert pages with a `<meta name="robots">` tag containing `noindex` or
+	 * `none`. They have no Markdown version by default.
+	 * @default false
+	 */
+	includeNoindex?: boolean;
+	/**
 	 * Append `<script type="application/ld+json">` blocks as a fenced `json` code block.
 	 * @default true
 	 */
@@ -357,6 +363,7 @@ export interface ConversionOptions {
 	contentSelectors: string[];
 	removeSelectors: string[];
 	keepSelectors: string[];
+	includeNoindex: boolean;
 	frontmatter: FrontmatterField[];
 	jsonLd: boolean;
 	absoluteUrls: boolean;
@@ -504,6 +511,7 @@ const optionsSchema = z
 		keepSelectors: z.array(selector),
 		defaultRemoveSelectors: z.boolean(),
 		frontmatter: z.union([z.boolean(), z.array(frontmatterField)]),
+		includeNoindex: z.boolean(),
 		jsonLd: z.boolean(),
 		absoluteUrls: z.boolean(),
 		markdown: z
@@ -569,6 +577,7 @@ export function resolveOptions(options: AgentMarkdownOptions = {}): ResolvedOpti
 			removeSelectors: [...(defaults ? DEFAULT_REMOVE_SELECTORS : []), ...(options.removeSelectors ?? [])],
 			keepSelectors: [...(defaults ? DEFAULT_KEEP_SELECTORS : []), ...(options.keepSelectors ?? [])],
 			frontmatter: resolveFrontmatter(options.frontmatter),
+			includeNoindex: options.includeNoindex ?? false,
 			jsonLd: options.jsonLd ?? true,
 			absoluteUrls: options.absoluteUrls ?? true,
 			markdown: { ...DEFAULT_MARKDOWN_FORMAT, ...options.markdown },

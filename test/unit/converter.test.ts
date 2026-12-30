@@ -240,6 +240,23 @@ describe('adjacent elements', () => {
 });
 
 describe('page opt-out', () => {
+	it.each(['noindex', 'NOINDEX, nofollow', 'none', 'follow,noindex'])(
+		'skips pages with robots "%s"',
+		async (content) => {
+			expect(await htmlToMarkdown(page('<p>x</p>', `<meta name="Robots" content="${content}">`))).toBeNull();
+		},
+	);
+
+	it('converts noindex pages with `includeNoindex`', async () => {
+		const html = page('<p>x</p>', '<meta name="robots" content="noindex">');
+		expect(await convert(html, { includeNoindex: true })).toBe('x\n');
+	});
+
+	it('keeps pages with other robots directives', async () => {
+		const head = '<meta name="robots" content="index, nofollow, max-snippet:-1">';
+		expect(await htmlToMarkdown(page('<p>x</p>', head))).not.toBeNull();
+	});
+
 	it('skips pages with data-markdown-ignore on <body>', async () => {
 		const html = '<html><head><title>x</title></head><body data-markdown-ignore><p>x</p></body></html>';
 		expect(await htmlToMarkdown(html)).toBeNull();

@@ -20,6 +20,8 @@ export interface PageMetadata {
 	ignored: boolean;
 	/** The page is a `<meta http-equiv="refresh">` redirect. */
 	redirect: boolean;
+	/** A `<meta name="robots">` tag contains `noindex` or `none`. */
+	noindex: boolean;
 }
 
 /**
@@ -51,6 +53,9 @@ export function extractMetadata(tree: Root, pageUrl: URL): PageMetadata {
 			.filter((json) => json !== ''),
 		ignored: Boolean(select('html[data-markdown-ignore], body[data-markdown-ignore]', tree)),
 		redirect: Boolean(select('meta[http-equiv="refresh" i]', tree)),
+		noindex: selectAll('meta[name="robots" i]', tree).some((meta) =>
+			/(?:^|[\s,])(?:noindex|none)(?:$|[\s,])/i.test(attribute(meta, 'content') ?? ''),
+		),
 	};
 }
 

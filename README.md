@@ -151,6 +151,7 @@ agentMarkdown({
 | --------- | ---------- | -------- | ------------------------------------------------------------------------------------- |
 | `include` | `string[]` | `['**']` | Glob patterns of pages to convert, matched against the route pathname without `base`. |
 | `exclude` | `string[]` | `[]`     | Glob patterns of pages to skip. Error pages (`/404`, `/500`, `/en/404`, …) are always skipped. |
+| `includeNoindex` | `boolean` | `false` | Convert pages that ask search engines not to index them. Turn it on for a staging site that marks every page as `noindex`. |
 
 Patterns are written like pathnames and ignore trailing slashes: `/blog/**` matches `/blog`, `/blog/` and `/blog/a/b/`.
 
@@ -158,7 +159,10 @@ These pages are skipped automatically:
 
 - redirects (`<meta http-equiv="refresh">`)
 - pages with `data-markdown-ignore` on `<html>` or `<body>`
+- pages with `noindex` or `none` in `<meta name="robots">`, unless `includeNoindex` is on
 - pages where no `contentSelector` matches
+
+On-demand pages are streamed, so their headers are sent before the content is known. A page skipped because of its content (`data-markdown-ignore`, `noindex`) still has a `Link` header pointing to a `.md` URL, which answers with 404. Add such pages to `exclude` to leave the header out.
 
 ### Content
 
