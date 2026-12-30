@@ -176,10 +176,19 @@ Built-in removal list ([`DEFAULT_REMOVE_SELECTORS`](src/core/selectors.ts)):
 - decorative images: `alt=""`, `role="presentation"`, `role="none"`
 - page chrome: `<nav>`, `<footer>`, the page-level `<header>`, landmark roles
 - form controls: `<form>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`
-- hidden content: `[hidden]`, `[aria-hidden="true"]`
+- hidden content: `[hidden]`, `[aria-hidden="true"]`, except [content behind a click](#tabs-and-accordions)
 - anything marked `[data-markdown-ignore]`
 
 Built-in keep list ([`DEFAULT_KEEP_SELECTORS`](src/core/selectors.ts)): buttons that label content, meaning buttons inside headings, accordion triggers (`[aria-expanded]`) and tabs (`[role="tab"]`). An FAQ question rendered as `<h3><button>…</button></h3>` stays in the heading. Buttons outside text, such as a row of tabs, become separate lines. Hidden and `[data-markdown-ignore]` buttons are still removed.
+
+#### Tabs and accordions
+
+Content a reader can reveal with a click is kept, even though the page hides it at first:
+
+- Tab panels (`[role="tabpanel"]`) are all kept. Each starts with the name of its tab, such as `**pnpm**`, found through `aria-labelledby` or `aria-controls`. The list of tabs is removed.
+- Collapsed panels are kept when an element with `aria-expanded` points to them with `aria-controls` and stays in the content itself.
+
+Popups are still removed: targets of elements with `aria-haspopup`, and elements with a role such as `menu`, `listbox` or `dialog`. So are panels matching another removal selector, such as `nav`, `form` or `[data-markdown-ignore]`. On pages without `<main>`, check that a menu opened by a button outside of `<header>` and `<nav>` doesn't end up in the Markdown.
 
 Text written for screen readers (`.sr-only`, `.visually-hidden`) is kept, because agents don't see the page either. Hide the visual duplicate with `aria-hidden="true"`, which is removed. Skip links (`a.sr-only[href^="#"]`, `.skip-link`) are removed.
 

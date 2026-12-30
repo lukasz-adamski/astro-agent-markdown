@@ -137,6 +137,60 @@ describe('content selection', () => {
 	});
 });
 
+describe('content revealed by a click', () => {
+	const tabs = (panels: string) =>
+		page(`<main><ul role="tablist">
+			<li role="presentation"><a role="tab" href="#p0" id="t0" aria-selected="true">npm</a></li>
+			<li role="presentation"><a role="tab" href="#p1" id="t1" aria-selected="false">pnpm</a></li>
+		</ul>${panels}</main>`);
+
+	it('keeps inactive tab panels, labelled with their tab', async () => {
+		const html = tabs(`
+			<div id="p0" role="tabpanel" aria-labelledby="t0"><pre><code>npm install x</code></pre></div>
+			<div id="p1" role="tabpanel" aria-labelledby="t1" hidden><pre><code>pnpm add x</code></pre></div>`);
+		expect(await convert(html)).toBe('**npm**\n\n```\nnpm install x\n```\n\n**pnpm**\n\n```\npnpm add x\n```\n');
+	});
+
+	it('keeps tabs without a panel and labels repeated by the panel', async () => {
+		const html = tabs(
+			'<section id="p1" role="tabpanel" aria-labelledby="t1" aria-hidden="true"><h3>pnpm</h3><p>x</p></section>',
+		);
+		expect(await convert(html)).toBe('- [npm](/#p0)\n\n### pnpm\n\nx\n');
+	});
+
+	it('finds the tab by aria-controls and keeps nested panels', async () => {
+		const html = page(`<main>
+			<div role="tablist"><button role="tab" aria-controls="p">Outer</button></div>
+			<div id="p" role="tabpanel" hidden="until-found">
+				<button aria-expanded="false" aria-controls="q">More</button><div id="q" hidden>Nested</div>
+			</div>
+		</main>`);
+		expect(await convert(html)).toBe('**Outer**\n\nMore\n\nNested\n');
+	});
+
+	it('keeps collapsed accordion answers', async () => {
+		const html = page(`<main>
+			<h3><button aria-expanded="false" aria-controls="a1">Question?</button></h3>
+			<div id="a1" hidden><p>Answer.</p></div>
+		</main>`);
+		expect(await convert(html)).toBe('### Question?\n\nAnswer.\n');
+	});
+
+	it('still removes opted-out panels, menus, dialogs, search and plain hidden content', async () => {
+		const html = page(`
+			<header><button aria-expanded="false" aria-controls="site">Menu</button></header>
+			<div id="site" hidden>Site menu</div>
+			<button aria-expanded="false" aria-controls="ignored">Ignored</button><div id="ignored" hidden data-markdown-ignore>x</div>
+			<button aria-expanded="false" aria-controls="nav">Nav</button><nav id="nav" hidden>x</nav>
+			<button aria-expanded="false" aria-controls="menu" aria-haspopup="menu">More</button><div id="menu" role="menu" hidden>x</div>
+			<button aria-expanded="false" aria-controls="dialog" aria-haspopup="dialog">Open</button><div id="dialog" role="dialog" hidden>x</div>
+			<button aria-expanded="false" aria-controls="search">Find</button><div id="search" role="search" hidden>x</div>
+			<div role="tabpanel" hidden data-markdown-ignore>x</div>
+			<p hidden>x</p>`);
+		expect(await convert(html)).toBe('Ignored\n\nNav\n\nMore\n\nOpen\n\nFind\n');
+	});
+});
+
 describe('page opt-out', () => {
 	it('skips pages with data-markdown-ignore on <body>', async () => {
 		const html = '<html><head><title>x</title></head><body data-markdown-ignore><p>x</p></body></html>';

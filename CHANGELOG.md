@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Content behind a click is kept: inactive tab panels (`[role="tabpanel"]`) and panels controlled by an `aria-expanded` element through `aria-controls`, such as FAQ answers. They were removed as `[hidden]`. Menus, dialogs, list boxes and other hidden elements are still removed.
+- Tab panels start with the name of their tab (`**pnpm**`), which replaces the list of tabs.
+
 ## 0.2.2
 
 - On-demand pages with characters outside Latin-1 in their path no longer fail with a 500 error. Paths in `Link` headers are percent-encoded, which also keeps a requested path from adding link parameters.
