@@ -3,6 +3,7 @@ import { select, selectAll } from 'hast-util-select';
 import { toString as hastToString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import { findTabs, labelTabPanels, revealCollapsed } from './collapsed.js';
+import { MEDIA } from './selectors.js';
 import { separateAdjacent } from './spacing.js';
 import { resolveUrl } from './urls.js';
 
@@ -44,8 +45,6 @@ const PHRASING = new Set([
 	'wbr',
 ]);
 
-const MEDIA = 'img, video, audio, picture';
-
 /** Classes of text shown only to screen readers. */
 const VISUALLY_HIDDEN = new Set(['sr-only', 'visually-hidden']);
 
@@ -72,10 +71,7 @@ export function selectContent(
 		return new Set(matchAll(removeSelectors, tree).filter((node) => !kept.has(node)));
 	};
 	const tabs = findTabs(tree);
-	let removed = matchRemoved();
-	// Repeated for panels inside of panels.
-	while (revealCollapsed(content, removed)) removed = matchRemoved();
-
+	const removed = revealCollapsed(content, matchRemoved);
 	visit(content, 'element', (node, index, parent) => {
 		if (parent && index !== undefined && removed.has(node)) {
 			parent.children.splice(index, 1);
@@ -108,6 +104,10 @@ export function normalizeContent(tree: Root, base: URL | undefined): void {
 			asideToBlockquote(node);
 		} else if (node.tagName === 'dl') {
 			definitionListToParagraphs(node);
+		} else if (node.tagName === 'label' && parent && index !== undefined) {
+			// The checkbox of a task list has to be a direct child of its list item.
+			parent.children.splice(index, 1, ...node.children);
+			return [SKIP, index];
 		} else if (node.tagName === 'button' && !isTextContainer(parent)) {
 			// Kept buttons outside of text, such as tabs and accordion triggers, would run together.
 			node.tagName = 'p';

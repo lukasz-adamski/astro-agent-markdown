@@ -54,10 +54,15 @@ const HIDDEN = '[hidden], [aria-hidden="true"], [data-markdown-ignore]';
  * checkboxes of task lists. Rendered Markdown disables them, unlike filters.
  */
 export const DEFAULT_KEEP_SELECTORS = [
-	`:is(h1, h2, h3, h4, h5, h6) button:not(${HIDDEN})`,
+	// Not `:is(h1, …) button`: hast-util-select walks the whole subtree for every element it tests.
+	...['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map((heading) => `${heading} button:not(${HIDDEN})`),
 	`button[aria-expanded]:not(${HIDDEN})`,
 	`button[role="tab"]:not(${HIDDEN})`,
 	`.task-list-item input[type="checkbox"]:not(${HIDDEN})`,
 	`li > input[type="checkbox"][disabled]:not(${HIDDEN})`,
 	`li > p > input[type="checkbox"][disabled]:not(${HIDDEN})`,
+	`li > label > input[type="checkbox"][disabled]:not(${HIDDEN})`,
 ];
+
+/** Elements that are content without having text. */
+export const MEDIA = 'img, video, audio, picture';

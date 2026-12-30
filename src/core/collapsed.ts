@@ -1,6 +1,8 @@
 import type { Element, ElementContent, Root } from 'hast';
+import { select } from 'hast-util-select';
 import { toString as hastToString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
+import { MEDIA } from './selectors.js';
 
 /** Roles of popups, which hold controls rather than content of the page. */
 const POPUP_ROLES = new Set(['menu', 'listbox', 'dialog', 'alertdialog', 'tree', 'grid']);
@@ -11,35 +13,66 @@ const POPUP_ROLES = new Set(['menu', 'listbox', 'dialog', 'alertdialog', 'tree',
  * outside of removed ones count, so the panel of a button in the site header
  * stays hidden. Removal selectors other than `[hidden]` still apply to panels.
  *
- * @returns Whether anything was unhidden, which can expose further panels.
+ * @param matchRemoved Matches the elements to remove in the current document.
+ * @returns The elements to remove, without the revealed panels.
  */
-export function revealCollapsed(content: Element, removed: Set<Element>): boolean {
+export function revealCollapsed(content: Element, matchRemoved: () => Set<Element>): Set<Element> {
+	const { tabPanels, controlled } = findHiddenPanels(content);
+	const removedWhenHidden = matchRemoved();
+	if (!tabPanels.length && !controlled.size) return removedWhenHidden;
+
+	const targets = new Set([...controlled.values()].flat());
+	const properties = new Map([...targets].map((panel) => [panel, panel.properties]));
+	for (const panel of [...tabPanels, ...targets]) {
+		const { hidden, ariaHidden, ...visible } = panel.properties;
+		panel.properties = visible;
+	}
+	const removed = matchRemoved();
+
+	// Walks the content that stays, entering a panel once an element that controls it is found.
+	const closed = new Set(targets);
+	const reached = new Set<Element>();
+	const queue = [content];
+	for (const start of queue) {
+		visit(start, 'element', (node) => {
+			if (removed.has(node)) return SKIP;
+			if (closed.has(node)) {
+				reached.add(node);
+				return SKIP;
+			}
+			for (const panel of controlled.get(node) ?? []) {
+				if (closed.delete(panel) && reached.has(panel)) queue.push(panel);
+			}
+			return undefined;
+		});
+	}
+
+	for (const panel of closed) {
+		panel.properties = properties.get(panel) ?? panel.properties;
+		if (removedWhenHidden.has(panel)) removed.add(panel);
+	}
+	return removed;
+}
+
+/** Hidden tab panels, and other hidden panels by the elements that control them. */
+function findHiddenPanels(content: Element): { tabPanels: Element[]; controlled: Map<Element, Element[]> } {
+	const tabPanels: Element[] = [];
+	const controls: Element[] = [];
 	const hidden = new Map<string, Element>();
-	const panels: Element[] = [];
-	const controlled: string[] = [];
-
 	visit(content, 'element', (node) => {
-		const { id } = node.properties;
-		if (typeof id === 'string' && isHidden(node) && !hidden.has(id)) hidden.set(id, node);
-	});
-	visit(content, 'element', (node) => {
-		if (node.properties.role === 'tabpanel' && isHidden(node)) panels.push(node);
-		if (removed.has(node)) return SKIP;
-		if (node.properties.ariaExpanded !== undefined && !opensPopup(node)) {
-			controlled.push(...idList(node.properties.ariaControls));
-		}
-		return undefined;
+		const { id, role, ariaExpanded } = node.properties;
+		if (ariaExpanded !== undefined && !opensPopup(node)) controls.push(node);
+		if (!isHidden(node)) return;
+		if (role === 'tabpanel') tabPanels.push(node);
+		else if (typeof id === 'string' && !hidden.has(id) && !isPopup(node)) hidden.set(id, node);
 	});
 
-	for (const id of controlled) {
-		const target = hidden.get(id);
-		if (target && !POPUP_ROLES.has(String(target.properties.role))) panels.push(target);
+	const controlled = new Map<Element, Element[]>();
+	for (const control of controls) {
+		const panels = idList(control.properties.ariaControls).flatMap((id) => hidden.get(id) ?? []);
+		if (panels.length) controlled.set(control, panels);
 	}
-	for (const panel of panels) {
-		delete panel.properties.hidden;
-		delete panel.properties.ariaHidden;
-	}
-	return panels.length > 0;
+	return { tabPanels, controlled };
 }
 
 /**
@@ -98,7 +131,7 @@ function startsWithBlock(element: Element, text: string): boolean {
 	return false;
 }
 
-/** Removes `nodes` and the parents they leave without text, such as the list items around tabs. */
+/** Removes `nodes` and the parents they leave without words or media, such as the list items around tabs. */
 function removeWithEmptyParents(parent: Element, nodes: Set<Element>): boolean {
 	const { length } = parent.children;
 	let changed = false;
@@ -107,13 +140,21 @@ function removeWithEmptyParents(parent: Element, nodes: Set<Element>): boolean {
 		if (nodes.has(child)) return false;
 		if (!removeWithEmptyParents(child, nodes)) return true;
 		changed = true;
-		return hastToString(child).trim() !== '';
+		return /[\p{L}\p{N}]/u.test(hastToString(child)) || select(MEDIA, child) !== undefined;
 	});
 	return changed || parent.children.length !== length;
 }
 
 function isHidden({ properties }: Element): boolean {
 	return (properties.hidden !== undefined && properties.hidden !== false) || properties.ariaHidden === 'true';
+}
+
+/** A menu, dialog or list of options, possibly as the only child of a wrapper. */
+function isPopup(element: Element): boolean {
+	const { role, ariaModal } = element.properties;
+	if (POPUP_ROLES.has(String(role)) || ariaModal === 'true' || element.tagName === 'dialog') return true;
+	const children = element.children.filter((child) => child.type !== 'text' || child.value.trim() !== '');
+	return children.length === 1 && children[0]?.type === 'element' && isPopup(children[0]);
 }
 
 /** `aria-haspopup` announces a menu, dialog or list of options. */

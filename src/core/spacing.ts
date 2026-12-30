@@ -19,8 +19,9 @@ const VERBATIM = new Set(['pre', 'code', 'kbd', 'samp']);
 /** Set off by position rather than by a space. */
 const ATTACHED = new Set(['sub', 'sup']);
 
-const WORD = /[\p{L}\p{N}]/u;
-const WORD_END = /[\p{L}\p{N}\p{Po}\p{Pe}\p{Pf}]/u;
+/** Characters before and after which a missing space is noticeable. */
+const BEFORE_SPACE = /[\p{L}\p{N}\p{Pe}\p{Pf}.,:;!?%]/u;
+const AFTER_SPACE = /[\p{L}\p{N}\p{Ps}\p{Pi}\p{Sc}]/u;
 
 /**
  * Adds the space that styles put between adjacent inline elements:
@@ -30,7 +31,8 @@ const WORD_END = /[\p{L}\p{N}\p{Po}\p{Pe}\p{Pf}]/u;
  *   its own and so lays out elements rather than a sentence, as in
  *   `<div><a>Title</a><span>Description</span></div>`.
  *
- * A space at the end of a link moves after it: `[Title ](/)Text` → `[Title](/) Text`.
+ * A space at the end of a link moves after it: `[Title ](/)Text` → `[Title](/) Text`,
+ * or is dropped before punctuation.
  * Words split by markup, such as `<a>plugin</a>s`, are left alone.
  */
 export function separateAdjacent(parent: Root | Element, rules: SpacingRules): void {
@@ -47,10 +49,12 @@ export function separateAdjacent(parent: Root | Element, rules: SpacingRules): v
 			continue;
 		}
 		const end = previous && edge(previous, 'end', rules);
-		const isMoved = isLink(previous) && end && /\s/.test(end.char);
-		if (isMoved) trimEnd(previous as Element);
-		if (isMoved || (previous && start && end && needsSpace(previous, end, child, start, isLayout))) {
-			children.push({ type: 'text', value: ' ' });
+		if (previous && start && end) {
+			const hasInnerSpace = isLink(previous) && /\s/.test(end.char);
+			if (hasInnerSpace) trimEnd(previous as Element);
+			if (hasInnerSpace ? AFTER_SPACE.test(start.char) : needsSpace(previous, end, child, start, isLayout)) {
+				children.push({ type: 'text', value: ' ' });
+			}
 		}
 		children.push(child);
 		previous = child;
@@ -59,15 +63,9 @@ export function separateAdjacent(parent: Root | Element, rules: SpacingRules): v
 }
 
 function needsSpace(left: ElementContent, end: Edge, right: ElementContent, start: Edge, isLayout: boolean): boolean {
-	if (end.hidden !== start.hidden) return WORD.test(end.char) && WORD.test(start.char);
-	return (
-		isLayout &&
-		isLink(left) &&
-		right.type === 'element' &&
-		!ATTACHED.has(right.tagName) &&
-		WORD_END.test(end.char) &&
-		WORD.test(start.char)
-	);
+	if (!BEFORE_SPACE.test(end.char) || !AFTER_SPACE.test(start.char)) return false;
+	if (end.hidden !== start.hidden) return true;
+	return isLayout && isLink(left) && right.type === 'element' && !ATTACHED.has(right.tagName);
 }
 
 function isLink(node: ElementContent | undefined): boolean {

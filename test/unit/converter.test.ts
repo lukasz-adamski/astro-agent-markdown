@@ -168,6 +168,45 @@ describe('content revealed by a click', () => {
 		expect(await convert(html)).toBe('**Outer**\n\nMore\n\nNested\n');
 	});
 
+	it('keeps media next to the removed tabs and drops separators between tabs', async () => {
+		const html = page(`<main>
+			<div>
+				<div role="tablist"><button role="tab" id="a">A</button><span>|</span><button role="tab" id="b">B</button></div>
+				<img src="/i.png" alt="Diagram">
+			</div>
+			<div role="tabpanel" aria-labelledby="a">1</div>
+			<div role="tabpanel" aria-labelledby="b" hidden>2</div>
+		</main>`);
+		expect(await convert(html)).toBe('![Diagram](/i.png)\n\n**A**\n\n1\n\n**B**\n\n2\n');
+	});
+
+	it('removes modals without a popup trigger, also inside a wrapper', async () => {
+		const html = page(`<main>
+			<button aria-expanded="false" aria-controls="m">Open</button><div id="m" aria-modal="true" hidden>x</div>
+			<button aria-expanded="false" aria-controls="w">Show</button><div id="w" hidden><div role="dialog">x</div></div>
+		</main>`);
+		expect(await convert(html)).toBe('Open\n\nShow\n');
+	});
+
+	it('keeps panels that come before their button, inside of other panels', async () => {
+		const html = page(`<main>
+			<div id="inner" hidden>Inner</div>
+			<div id="outer" hidden><button aria-expanded="false" aria-controls="inner">More</button></div>
+			<button aria-expanded="false" aria-controls="outer">Details</button>
+		</main>`);
+		expect(await convert(html)).toBe('Inner\n\nMore\n\nDetails\n');
+	});
+
+	it('converts deeply nested markup and panels in reasonable time', async () => {
+		const spans = `${'<span>'.repeat(200)}Deep${'</span>'.repeat(200)}`;
+		const open = Array.from(
+			{ length: 100 },
+			(_, i) => `<button aria-expanded="false" aria-controls="p${i}">b</button><div id="p${i}" hidden>`,
+		);
+		const markdown = await convert(page(`<main><p>${spans}</p>${open.join('')}End${'</div>'.repeat(100)}</main>`));
+		expect(markdown).toMatch(/^Deep\n[\s\S]*End\n$/);
+	}, 5_000);
+
 	it('keeps collapsed accordion answers', async () => {
 		const html = page(`<main>
 			<h3><button aria-expanded="false" aria-controls="a1">Question?</button></h3>
@@ -202,6 +241,13 @@ describe('task lists', () => {
 		expect(await convert(page(`<main>${loose}</main>`))).toBe('- [x] Done\n\n- Plain\n');
 	});
 
+	it('keeps checkboxes wrapped in a label', async () => {
+		const html = page(
+			'<main><ul><li class="task-list-item"><label><input type="checkbox" checked> Done</label></li></ul></main>',
+		);
+		expect(await convert(html)).toBe('- [x] Done\n');
+	});
+
 	it('removes interactive checkboxes such as filters', async () => {
 		const html = page('<main><ul><li><input type="checkbox" name="color"> Red</li></ul></main>');
 		expect(await convert(html)).toBe('- Red\n');
@@ -219,6 +265,19 @@ describe('adjacent elements', () => {
 	it('separates a link from the element after it', async () => {
 		const html = page('<main><div><span><a href="/b/"><span>Link B</span></a><span>Desc B</span></span></div></main>');
 		expect(await convert(html)).toBe('[Link B](/b/) Desc B\n');
+	});
+
+	it('separates screen-reader text next to punctuation', async () => {
+		const html = page(
+			'<main><p><a href="/x">Docs<span class="sr-only">(opens in new tab)</span></a> <span class="sr-only">Price:</span>$5<span class="sr-only">.99</span></p></main>',
+		);
+		expect(await convert(html)).toBe('[Docs (opens in new tab)](/x) Price: $5.99\n');
+	});
+
+	it('adds no space between a link and punctuation', async () => {
+		expect(await convert(page('<main><p>See <a href="/x">\n docs\n </a>, now</p></main>'))).toBe(
+			'See [docs](/x), now\n',
+		);
 	});
 
 	it('moves a space at the end of a link after it', async () => {
