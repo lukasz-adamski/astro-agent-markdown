@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+This release changes the generated Markdown. Review the output of your pages after upgrading.
 
 **Changed default:** pages with `noindex` or `none` in `<meta name="robots">` no longer get a Markdown version or an `llms.txt` entry. Set `includeNoindex: true` to convert them, for example on a staging site that marks every page as `noindex`. The build log counts the pages skipped for this reason. `htmlToMarkdown` resolves to `null` for them too.
 
