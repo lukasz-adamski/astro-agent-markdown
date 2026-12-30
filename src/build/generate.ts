@@ -57,6 +57,7 @@ export async function generateMarkdown({
 	const candidates = [...new Set(pathnames.map(normalizePathname))].filter(isIncluded).sort();
 
 	let failed = 0;
+	let noindex = 0;
 	const results = await mapConcurrent(candidates, CONCURRENCY, async (pathname) => {
 		try {
 			return await generatePage(pathname);
@@ -71,7 +72,12 @@ export async function generateMarkdown({
 	const written = await writeLlmsTxt({ dir, root, files: llmsTxt, pages, routing, site, logger });
 
 	const skipped = candidates.length - pages.length - failed;
-	const details = [skipped && `${skipped} skipped`, failed && `${failed} failed`].filter(Boolean).join(', ');
+	const details = [
+		skipped && `${skipped} skipped${noindex ? `, ${noindex} of them noindex` : ''}`,
+		failed && `${failed} failed`,
+	]
+		.filter(Boolean)
+		.join(', ');
 	logger.info(
 		`Generated ${pages.length} Markdown ${pages.length === 1 ? 'page' : 'pages'}` +
 			`${details ? ` (${details})` : ''} in ${Math.round(performance.now() - start)}ms` +
@@ -88,7 +94,7 @@ export async function generateMarkdown({
 		// The emitted file tells how the page is served, e.g. with `build.format: 'preserve'`.
 		const pagePath = toPagePath(pathname, { ...routing, buildFormat: directory ? 'directory' : 'file' });
 		const url = createPageUrl(pagePath, site);
-		const page = await convert({ html, pathname, url });
+		const page = await convert({ html, pathname, url, onNoindex: () => noindex++ });
 		if (!page) return null;
 
 		const markdownPath = toMarkdownPath(pathname, routing.outputPath);

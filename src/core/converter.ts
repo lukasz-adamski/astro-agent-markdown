@@ -25,6 +25,8 @@ export interface ConvertInput {
 	pathname: string;
 	/** URL of the page including `base`; may use a placeholder origin (see `createPageUrl`). */
 	url: URL;
+	/** Called when the page has no Markdown version only because of `noindex`. */
+	onNoindex?: () => void;
 }
 
 export interface MarkdownPage {
@@ -43,7 +45,7 @@ export type Converter = (input: ConvertInput) => Promise<ConvertedPage | null>;
 /**
  * Creates a reusable HTML → Markdown converter. Resolves to `null` for pages
  * that should not have a Markdown version: redirects, pages opted out with
- * `data-markdown-ignore` and pages without a matching content root.
+ * `data-markdown-ignore` or `noindex` and pages without a matching content root.
  */
 export function createConverter(options: ConversionOptions, hooks: ConversionHooks = {}): Converter {
 	const parser = unified().use(rehypeParse);
@@ -55,10 +57,14 @@ export function createConverter(options: ConversionOptions, hooks: ConversionHoo
 		.use(remarkStringify, options.markdown)
 		.freeze();
 
-	return async ({ html, pathname, url }) => {
+	return async ({ html, pathname, url, onNoindex }) => {
 		const tree = parser.parse(html);
 		const metadata = extractMetadata(tree, url);
 		if (metadata.redirect || metadata.ignored) return null;
+		if (metadata.noindex && !options.includeNoindex) {
+			onNoindex?.();
+			return null;
+		}
 		if (!selectContent(tree, options.contentSelectors, options.removeSelectors, options.keepSelectors)) return null;
 		normalizeContent(tree, options.absoluteUrls ? url : undefined);
 

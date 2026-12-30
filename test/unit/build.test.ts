@@ -62,6 +62,33 @@ describe('generateMarkdown', () => {
 	});
 });
 
+describe('noindex pages', () => {
+	const build = async (options: Parameters<typeof resolveOptions>[0]) => {
+		await write('a/index.html', page('<p>a</p>'));
+		await write('b/index.html', page('<p>b</p>').replace('<head>', '<head><meta name="robots" content="noindex">'));
+		return generateMarkdown({
+			dir,
+			root: dir,
+			pathnames: ['a', 'b'],
+			options: resolveOptions(options),
+			llmsTxt: [],
+			routing: { base: '/', trailingSlash: 'ignore', buildFormat: 'directory', outputPath: 'sibling' },
+			site: undefined,
+			logger,
+		});
+	};
+
+	it('are skipped, counted in the log and not advertised', async () => {
+		expect((await build({})).map(({ pathname }) => pathname)).toEqual(['/a']);
+		expect(await read('b/index.html')).not.toContain('text/markdown');
+		expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('(1 skipped, 1 of them noindex)'));
+	});
+
+	it('are converted with `includeNoindex`', async () => {
+		expect(await build({ includeNoindex: true })).toHaveLength(2);
+	});
+});
+
 describe('injectAlternateLink', () => {
 	it('inserts the link after the opening <head> tag', () => {
 		const html = '<html><head lang="en"><script>const s = "</head>";</script></head><body></body></html>';

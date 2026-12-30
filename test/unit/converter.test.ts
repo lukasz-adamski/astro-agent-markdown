@@ -137,7 +137,185 @@ describe('content selection', () => {
 	});
 });
 
+describe('content revealed by a click', () => {
+	const tabs = (panels: string) =>
+		page(`<main><ul role="tablist">
+			<li role="presentation"><a role="tab" href="#p0" id="t0" aria-selected="true">npm</a></li>
+			<li role="presentation"><a role="tab" href="#p1" id="t1" aria-selected="false">pnpm</a></li>
+		</ul>${panels}</main>`);
+
+	it('keeps inactive tab panels, labelled with their tab', async () => {
+		const html = tabs(`
+			<div id="p0" role="tabpanel" aria-labelledby="t0"><pre><code>npm install x</code></pre></div>
+			<div id="p1" role="tabpanel" aria-labelledby="t1" hidden><pre><code>pnpm add x</code></pre></div>`);
+		expect(await convert(html)).toBe('**npm**\n\n```\nnpm install x\n```\n\n**pnpm**\n\n```\npnpm add x\n```\n');
+	});
+
+	it('keeps tabs without a panel and labels repeated by the panel', async () => {
+		const html = tabs(
+			'<section id="p1" role="tabpanel" aria-labelledby="t1" aria-hidden="true"><h3>pnpm</h3><p>x</p></section>',
+		);
+		expect(await convert(html)).toBe('- [npm](/#p0)\n\n### pnpm\n\nx\n');
+	});
+
+	it('finds the tab by aria-controls and keeps nested panels', async () => {
+		const html = page(`<main>
+			<div role="tablist"><button role="tab" aria-controls="p">Outer</button></div>
+			<div id="p" role="tabpanel" hidden="until-found">
+				<button aria-expanded="false" aria-controls="q">More</button><div id="q" hidden>Nested</div>
+			</div>
+		</main>`);
+		expect(await convert(html)).toBe('**Outer**\n\nMore\n\nNested\n');
+	});
+
+	it('keeps media next to the removed tabs and drops separators between tabs', async () => {
+		const html = page(`<main>
+			<div>
+				<div role="tablist"><button role="tab" id="a">A</button><span>|</span><button role="tab" id="b">B</button></div>
+				<img src="/i.png" alt="Diagram">
+			</div>
+			<div role="tabpanel" aria-labelledby="a">1</div>
+			<div role="tabpanel" aria-labelledby="b" hidden>2</div>
+		</main>`);
+		expect(await convert(html)).toBe('![Diagram](/i.png)\n\n**A**\n\n1\n\n**B**\n\n2\n');
+	});
+
+	it('removes modals without a popup trigger, also inside a wrapper', async () => {
+		const html = page(`<main>
+			<button aria-expanded="false" aria-controls="m">Open</button><div id="m" aria-modal="true" hidden>x</div>
+			<button aria-expanded="false" aria-controls="w">Show</button><div id="w" hidden><div role="dialog">x</div></div>
+		</main>`);
+		expect(await convert(html)).toBe('Open\n\nShow\n');
+	});
+
+	it('keeps panels that come before their button, inside of other panels', async () => {
+		const html = page(`<main>
+			<div id="inner" hidden>Inner</div>
+			<div id="outer" hidden><button aria-expanded="false" aria-controls="inner">More</button></div>
+			<button aria-expanded="false" aria-controls="outer">Details</button>
+		</main>`);
+		expect(await convert(html)).toBe('Inner\n\nMore\n\nDetails\n');
+	});
+
+	it('converts deeply nested markup and panels in reasonable time', async () => {
+		const spans = `${'<span>'.repeat(200)}Deep${'</span>'.repeat(200)}`;
+		const open = Array.from(
+			{ length: 100 },
+			(_, i) => `<button aria-expanded="false" aria-controls="p${i}">b</button><div id="p${i}" hidden>`,
+		);
+		const markdown = await convert(page(`<main><p>${spans}</p>${open.join('')}End${'</div>'.repeat(100)}</main>`));
+		expect(markdown).toMatch(/^Deep\n[\s\S]*End\n$/);
+	}, 5_000);
+
+	it('keeps collapsed accordion answers', async () => {
+		const html = page(`<main>
+			<h3><button aria-expanded="false" aria-controls="a1">Question?</button></h3>
+			<div id="a1" hidden><p>Answer.</p></div>
+		</main>`);
+		expect(await convert(html)).toBe('### Question?\n\nAnswer.\n');
+	});
+
+	it('still removes opted-out panels, menus, dialogs, search and plain hidden content', async () => {
+		const html = page(`
+			<header><button aria-expanded="false" aria-controls="site">Menu</button></header>
+			<div id="site" hidden>Site menu</div>
+			<button aria-expanded="false" aria-controls="ignored">Ignored</button><div id="ignored" hidden data-markdown-ignore>x</div>
+			<button aria-expanded="false" aria-controls="nav">Nav</button><nav id="nav" hidden>x</nav>
+			<button aria-expanded="false" aria-controls="menu" aria-haspopup="menu">More</button><div id="menu" role="menu" hidden>x</div>
+			<button aria-expanded="false" aria-controls="dialog" aria-haspopup="dialog">Open</button><div id="dialog" role="dialog" hidden>x</div>
+			<button aria-expanded="false" aria-controls="search">Find</button><div id="search" role="search" hidden>x</div>
+			<div role="tabpanel" hidden data-markdown-ignore>x</div>
+			<p hidden>x</p>`);
+		expect(await convert(html)).toBe('Ignored\n\nNav\n\nMore\n\nOpen\n\nFind\n');
+	});
+});
+
+describe('task lists', () => {
+	it('keeps the state of tight and loose items', async () => {
+		const item = (checked: string, text: string) =>
+			`<li class="task-list-item"><input type="checkbox" ${checked} disabled> ${text}</li>`;
+		expect(await convert(page(`<main><ul>${item('checked', 'Done')}${item('', 'Todo')}</ul></main>`))).toBe(
+			'- [x] Done\n- [ ] Todo\n',
+		);
+		const loose = '<ul><li><p><input type="checkbox" checked disabled> Done</p></li><li><p>Plain</p></li></ul>';
+		expect(await convert(page(`<main>${loose}</main>`))).toBe('- [x] Done\n\n- Plain\n');
+	});
+
+	it('keeps checkboxes wrapped in a label', async () => {
+		const html = page(
+			'<main><ul><li class="task-list-item"><label><input type="checkbox" checked> Done</label></li></ul></main>',
+		);
+		expect(await convert(html)).toBe('- [x] Done\n');
+	});
+
+	it('removes interactive checkboxes such as filters', async () => {
+		const html = page('<main><ul><li><input type="checkbox" name="color"> Red</li></ul></main>');
+		expect(await convert(html)).toBe('- Red\n');
+	});
+});
+
+describe('adjacent elements', () => {
+	it('separates screen-reader text from the text next to it', async () => {
+		const html = page(
+			'<main><p><span><span><span class="sr-only">Directory</span><svg></svg></span>src</span></p></main>',
+		);
+		expect(await convert(html)).toBe('Directory src\n');
+	});
+
+	it('separates a link from the element after it', async () => {
+		const html = page('<main><div><span><a href="/b/"><span>Link B</span></a><span>Desc B</span></span></div></main>');
+		expect(await convert(html)).toBe('[Link B](/b/) Desc B\n');
+	});
+
+	it('separates screen-reader text next to punctuation', async () => {
+		const html = page(
+			'<main><p><a href="/x">Docs<span class="sr-only">(opens in new tab)</span></a> <span class="sr-only">Price:</span>$5<span class="sr-only">.99</span></p></main>',
+		);
+		expect(await convert(html)).toBe('[Docs (opens in new tab)](/x) Price: $5.99\n');
+	});
+
+	it('adds no space between a link and punctuation', async () => {
+		expect(await convert(page('<main><p>See <a href="/x">\n docs\n </a>, now</p></main>'))).toBe(
+			'See [docs](/x), now\n',
+		);
+	});
+
+	it('moves a space at the end of a link after it', async () => {
+		const html = page('<main><p><a href="/b/"><span>Link B </span></a><span>Desc B</span></p></main>');
+		expect(await convert(html)).toBe('[Link B](/b/) Desc B\n');
+	});
+
+	it('leaves code and footnote markers alone', async () => {
+		const html = page(
+			'<main><p><code><a href="/t">Foo</a><span>Bar</span></code></p><p><a href="/n">Note</a><sup>1</sup></p></main>',
+		);
+		expect(await convert(html)).toBe('`FooBar`\n\n[Note](/n)1\n');
+	});
+
+	it('leaves words split by markup alone', async () => {
+		const html = page('<main><p><a href="/p">plugin</a>s, <b>bo</b><i>ld</i>, <span>H</span><span>i</span></p></main>');
+		expect(await convert(html)).toBe('[plugin](/p)s, **bo**_ld_, Hi\n');
+	});
+});
+
 describe('page opt-out', () => {
+	it.each(['noindex', 'NOINDEX, nofollow', 'none', 'follow,noindex'])(
+		'skips pages with robots "%s"',
+		async (content) => {
+			expect(await htmlToMarkdown(page('<p>x</p>', `<meta name="Robots" content="${content}">`))).toBeNull();
+		},
+	);
+
+	it('converts noindex pages with `includeNoindex`', async () => {
+		const html = page('<p>x</p>', '<meta name="robots" content="noindex">');
+		expect(await convert(html, { includeNoindex: true })).toBe('x\n');
+	});
+
+	it('keeps pages with other robots directives', async () => {
+		const head = '<meta name="robots" content="index, nofollow, max-snippet:-1">';
+		expect(await htmlToMarkdown(page('<p>x</p>', head))).not.toBeNull();
+	});
+
 	it('skips pages with data-markdown-ignore on <body>', async () => {
 		const html = '<html><head><title>x</title></head><body data-markdown-ignore><p>x</p></body></html>';
 		expect(await htmlToMarkdown(html)).toBeNull();

@@ -2,6 +2,9 @@ import type { Element, ElementContent, Root } from 'hast';
 import { select, selectAll } from 'hast-util-select';
 import { toString as hastToString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
+import { findTabs, labelTabPanels, revealCollapsed } from './collapsed.js';
+import { MEDIA } from './selectors.js';
+import { separateAdjacent } from './spacing.js';
 import { resolveUrl } from './urls.js';
 
 const URL_ATTRIBUTES: Record<string, string[]> = {
@@ -42,14 +45,13 @@ const PHRASING = new Set([
 	'wbr',
 ]);
 
-const MEDIA = 'img, video, audio, picture';
-
 /** Classes of text shown only to screen readers. */
 const VISUALLY_HIDDEN = new Set(['sr-only', 'visually-hidden']);
 
 /**
  * Replaces the document with its main content and drops removed elements,
- * except those matching a keep selector. Selectors are matched against the
+ * except those matching a keep selector. Tab panels and collapsed content are
+ * not treated as hidden. Selectors are matched against the
  * whole document, so selectors such as `body > header` keep working when the
  * content root is `<body>`.
  *
@@ -64,8 +66,12 @@ export function selectContent(
 	const content = findFirst(tree, contentSelectors);
 	if (!content) return false;
 
-	const kept = new Set(matchAll(keepSelectors, tree));
-	const removed = new Set(matchAll(removeSelectors, tree).filter((node) => !kept.has(node)));
+	const matchRemoved = () => {
+		const kept = new Set(matchAll(keepSelectors, tree));
+		return new Set(matchAll(removeSelectors, tree).filter((node) => !kept.has(node)));
+	};
+	const tabs = findTabs(tree);
+	const removed = revealCollapsed(content, matchRemoved);
 	visit(content, 'element', (node, index, parent) => {
 		if (parent && index !== undefined && removed.has(node)) {
 			parent.children.splice(index, 1);
@@ -73,6 +79,8 @@ export function selectContent(
 		}
 		return undefined;
 	});
+
+	labelTabPanels(content, tabs);
 
 	tree.children = [content];
 	return true;
@@ -83,9 +91,10 @@ export function selectContent(
  * annotates highlighted code blocks with their language, drops heading
  * permalinks, turns asides into labelled blockquotes and definition lists into
  * `**term**: details` lines, drops links and formatting left empty after
- * cleanup and resolves URLs.
+ * cleanup, separates elements that styles set apart and resolves URLs.
  */
 export function normalizeContent(tree: Root, base: URL | undefined): void {
+	separateAdjacent(tree, { phrasing: PHRASING, isVisuallyHidden });
 	visit(tree, 'element', (node, index, parent) => {
 		if (HEADINGS.has(node.tagName)) {
 			unwrapFragmentLinks(node);
@@ -95,6 +104,10 @@ export function normalizeContent(tree: Root, base: URL | undefined): void {
 			asideToBlockquote(node);
 		} else if (node.tagName === 'dl') {
 			definitionListToParagraphs(node);
+		} else if (node.tagName === 'label' && parent && index !== undefined) {
+			// The checkbox of a task list has to be a direct child of its list item.
+			parent.children.splice(index, 1, ...node.children);
+			return [SKIP, index];
 		} else if (node.tagName === 'button' && !isTextContainer(parent)) {
 			// Kept buttons outside of text, such as tabs and accordion triggers, would run together.
 			node.tagName = 'p';
@@ -166,9 +179,12 @@ function hasVisibleText(element: Element): boolean {
 	return element.children.some((child) => {
 		if (child.type === 'text') return child.value.trim() !== '';
 		if (child.type !== 'element' || child.properties.ariaHidden === 'true') return false;
-		const hidden = classList(child).some((name) => VISUALLY_HIDDEN.has(name));
-		return !hidden && hasVisibleText(child);
+		return !isVisuallyHidden(child) && hasVisibleText(child);
 	});
+}
+
+function isVisuallyHidden(element: Element): boolean {
+	return classList(element).some((name) => VISUALLY_HIDDEN.has(name));
 }
 
 /** Shiki and Expressive Code expose the language as `data-language` on `<pre>`. */

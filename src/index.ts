@@ -29,6 +29,7 @@ export type HtmlToMarkdownOptions = Pick<
 	| 'removeSelectors'
 	| 'keepSelectors'
 	| 'defaultRemoveSelectors'
+	| 'includeNoindex'
 	| 'frontmatter'
 	| 'jsonLd'
 	| 'absoluteUrls'
@@ -44,7 +45,7 @@ export type HtmlToMarkdownOptions = Pick<
 /**
  * Converts an HTML document with the same pipeline as the integration.
  * Resolves to `null` for redirects, pages opted out with `data-markdown-ignore`
- * and pages where no content selector matches.
+ * or `noindex` and pages where no content selector matches.
  */
 export async function htmlToMarkdown(html: string, options: HtmlToMarkdownOptions = {}): Promise<MarkdownPage | null> {
 	const { url, ...rest } = options;

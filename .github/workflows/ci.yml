@@ -42,5 +42,5 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -D astro@^6.4.0 @astrojs/node@^10.1.0
+      - run: pnpm add -D astro@^6.4.5 @astrojs/node@^10.1.0 @astrojs/starlight@^0.40.0
       - run: pnpm test
