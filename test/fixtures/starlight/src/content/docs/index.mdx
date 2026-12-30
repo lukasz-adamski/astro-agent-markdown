@@ -1,0 +1,59 @@
+---
+title: Components
+description: Starlight components.
+---
+
+import { Aside, Card, FileTree, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+<Tabs>
+<TabItem label="npm">
+
+```sh
+npm install acme
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm add acme
+```
+
+Works with workspaces.
+
+</TabItem>
+</Tabs>
+
+<FileTree>
+
+- astro.config.mjs the **main** config
+- src
+  - components
+    - Header.astro
+- docs/ Collapsed folder
+
+</FileTree>
+
+<LinkCard title="Guides" href="/guides/" description="Learn the basics." />
+
+<Card title="Fast">Builds in seconds.</Card>
+
+<Steps>
+
+1. Create a project.
+
+2. Deploy it.
+
+</Steps>
+
+<Aside type="tip" title="Hint">Use the preview.</Aside>
+
+- [x] Written
+- [ ] Reviewed
+
+<details>
+<summary>More details</summary>
+
+Closed by default.
+
+</details>
