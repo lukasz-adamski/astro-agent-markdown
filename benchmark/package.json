@@ -9,7 +9,7 @@
 		"@astrojs/starlight": "0.43.4",
 		"@puralex/astro-markdown-for-agents": "0.4.0",
 		"astro": "7.5.3",
-		"astro-agent-markdown": "0.3.0",
+		"astro-agent-markdown": "0.4.0",
 		"astro-llms-md": "3.0.4",
 		"astro-llms-txt": "1.0.1",
 		"astro-madao": "0.4.1",
