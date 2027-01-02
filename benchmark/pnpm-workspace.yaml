@@ -1,0 +1,2 @@
+# Starlight's Markdown processor loads a native package that Astro can't resolve from an isolated node_modules.
+nodeLinker: hoisted

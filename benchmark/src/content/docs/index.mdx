@@ -1,0 +1,60 @@
+---
+title: Install Acme
+description: How to install Acme.
+---
+
+import { Aside, Card, FileTree, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Acme needs **Node.js 22**. See [the options](./reference/#options).
+
+<Tabs>
+<TabItem label="npm">
+
+```sh
+npm install acme
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```sh
+pnpm add acme
+```
+
+</TabItem>
+</Tabs>
+
+<FileTree>
+
+- src
+  - components
+    - Header.astro
+- acme.config.js
+
+</FileTree>
+
+<Steps>
+
+1. Create a project.
+
+2. Deploy it.
+
+</Steps>
+
+<Aside type="caution" title="Heads up">Back up your data.</Aside>
+
+- [x] Write the config
+- [ ] Publish the site
+
+```js title="acme.config.js"
+export default { cache: true };
+```
+
+<LinkCard title="Guides" href="/guides/" description="Learn the basics." />
+
+<details>
+<summary>Requirements</summary>
+
+At least 2 GB of memory.
+
+</details>
