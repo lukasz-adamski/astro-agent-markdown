@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New entry point `astro-agent-markdown/convert` with `htmlToMarkdown` for browsers and edge runtimes. It needs neither Node.js nor Astro.
+- New guide: [use with Starlight and `starlight-llms-txt`](https://github.com/lukasz-adamski/astro-agent-markdown/blob/main/docs/starlight.md).
 - The README is shorter. The full reference moved to [`docs/`](https://github.com/lukasz-adamski/astro-agent-markdown/tree/main/docs), and the build log about the missing charset links to it.
 - Corrected the advice for Vercel: rewrites in `vercel.json` can't negotiate Markdown for prerendered pages, because static files take precedence. Use Routing Middleware.
 

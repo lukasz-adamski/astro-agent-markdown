@@ -29,9 +29,21 @@ The integration tests build and serve the Astro projects in `test/fixtures/` and
 | `src/dev/` | Dev server middleware |
 | `src/runtime/` | Middleware and endpoint injected for on-demand rendered pages |
 | `src/cloudflare/` | Worker module published as `astro-agent-markdown/cloudflare` |
+| `src/convert.ts` | `htmlToMarkdown` for browsers, published as `astro-agent-markdown/convert` |
+| `benchmark/` | Comparison with other integrations; see its [README](benchmark/README.md) |
+| `demo/` | Converter page for GitHub Pages |
 | `src/integration.ts` | Astro hooks wiring everything together |
 
-`src/cloudflare/` and the modules it imports must stay free of Node.js APIs and heavy dependencies, because they run in Workers.
+`src/cloudflare/` and the modules it imports must stay free of Node.js APIs and heavy dependencies, because they run in Workers. `src/convert.ts` and its imports must work in browsers, so they can't use Node.js APIs or Astro at runtime.
+
+`benchmark/` and `demo/` are separate projects with their own lockfiles, and neither is published to npm. The demo uses the package from the parent folder, so build it first:
+
+```sh
+pnpm build
+cd demo
+pnpm install
+pnpm dev
+```
 
 ## Pull requests
 
