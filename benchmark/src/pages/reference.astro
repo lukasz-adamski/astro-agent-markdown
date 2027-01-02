@@ -1,0 +1,39 @@
+---
+---
+<html lang="en"><head><title>Cache reference | Acme</title><meta name="description" content="Cache options." />
+<script type="application/ld+json" is:inline>{"@context":"https://schema.org","@type":"FAQPage","name":"Cache FAQ"}</script>
+</head><body>
+<header><nav><a href="/">Home</a><a href="/blog/">Blog link</a></nav></header>
+<main>
+<nav aria-label="Breadcrumb"><a href="/docs/">Breadcrumb docs</a></nav>
+<h1>Cache reference</h1>
+<p>Use the cache to skip work. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop. Read <a href="../install/">the install guide</a>.</p>
+<h2 id="options"><a href="#options">Options</a></h2>
+<table><thead><tr><th>Name</th><th>Default</th></tr></thead><tbody><tr><td><code>ttl</code></td><td>60 | 120</td></tr><tr><td><code>dir</code></td><td>.cache</td></tr></tbody></table>
+<ul><li>Storage<ul><li>Memory<ul><li>Fast tier</li></ul></li><li>Disk</li></ul></li><li>Network</li></ul>
+<ol start="3"><li>Third step</li><li>Fourth step</li></ol>
+<pre><code class="language-ts">const a: Map&lt;string, number&gt; = new Map();
+
+if (a.size) {'{'}
+  clear();
+{'}'}</code></pre>
+<figure><img src="/diagram.png" alt="Cache diagram"><figcaption>How requests flow</figcaption></figure>
+<img src="/wave.svg" alt="">
+<h2>Questions</h2>
+<h3><button aria-expanded="false" aria-controls="a1">Is the cache shared?</button></h3>
+<div id="a1" hidden><p>Yes, between workers.</p></div>
+<dl><dt>TTL</dt><dd>Time to live</dd></dl>
+<blockquote><p>Cache early.</p></blockquote>
+<iframe src="https://www.youtube.com/embed/abc123" title="Cache video tutorial"></iframe>
+<video src="/intro.mp4" controls></video>
+<svg role="img" aria-label="Hit rate chart"><text>98% hit rate</text></svg>
+<form><label>Email <input name="e"></label><button>Subscribe now</button></form>
+<button>Copy page</button>
+<div hidden>Draft note</div>
+<p>Price <del>$10</del> <strong>$8</strong>, H<sub>2</sub>O.</p>
+<p>Claim<sup><a href="#fn1" id="r1">1</a></sup></p>
+<section><ol><li id="fn1">Source of the claim. <a href="#r1" aria-label="Back">↩</a></li></ol></section>
+</main>
+<footer>Copyright Acme <a href="/imprint/">Imprint</a></footer>
+<script is:inline>window.tracker = 1;</script>
+</body></html>

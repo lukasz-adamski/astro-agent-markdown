@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPOSITORY = 'https://github.com/lukasz-adamski/astro-agent-markdown';
+const title = 'HTML to Markdown for AI agents | astro-agent-markdown';
+const description = 'Paste the HTML of a page and see the Markdown that astro-agent-markdown generates for AI agents.';
+---
+
+<Layout title={title} description={description}>
+	<header>
+		<strong>astro-agent-markdown</strong>
+		<nav>
+			<a href="index.md">This page as Markdown</a>
+			<a href={REPOSITORY}>GitHub</a>
+			<a href="https://www.npmjs.com/package/astro-agent-markdown">npm</a>
+		</nav>
+	</header>
+	<main>
+		<h1>See your page the way an agent reads it</h1>
+		<p class="lead">
+			<a href={REPOSITORY}>astro-agent-markdown</a> gives every page of an Astro site a clean Markdown version. Paste the HTML of a page to see what it would generate.
+		</p>
+
+		<section class="converter" aria-label="Converter" data-markdown-ignore>
+			<div class="bar">
+				<label for="url">Page URL</label>
+				<input id="url" type="url" value="https://example.com/docs/install/" spellcheck="false" autocomplete="off" />
+				<button id="example" type="button">Load example</button>
+			</div>
+			<div class="pane">
+				<label for="html">HTML</label>
+				<textarea id="html" spellcheck="false" autocomplete="off"></textarea>
+			</div>
+			<div class="pane">
+				<div class="pane-title">
+					<label for="markdown">Markdown</label>
+					<button id="copy" type="button" disabled>Copy</button>
+				</div>
+				<textarea id="markdown" readonly spellcheck="false"></textarea>
+			</div>
+			<p id="status" role="status">Loading the converter…</p>
+			<noscript><p>The converter needs JavaScript, because it runs in your browser.</p></noscript>
+		</section>
+
+		<div class="notes">
+			<section>
+				<h2>Your HTML stays here</h2>
+				<p>The conversion runs in your browser. Nothing you paste is sent or stored.</p>
+			</section>
+			<section>
+				<h2>Same result as the build</h2>
+				<p>This is the converter of the integration with its default options. Options, such as your own selectors, are described in the <a href={`${REPOSITORY}/blob/main/docs/configuration.md`}>configuration reference</a>.</p>
+			</section>
+			<section>
+				<h2>About the token count</h2>
+				<p>Tokens are counted with the <code>o200k_base</code> encoding. Other models count differently. The <a href={`${REPOSITORY}/tree/main/benchmark`}>benchmark</a> compares the output with other integrations.</p>
+			</section>
+		</div>
+
+		<h2>Add it to your site</h2>
+		<pre data-language="sh"><code>npx astro add astro-agent-markdown</code></pre>
+	</main>
+</Layout>
+
+<script>
+	import '../scripts/converter';
+</script>

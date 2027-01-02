@@ -1,0 +1,16 @@
+{
+	"name": "astro-agent-markdown-demo",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview"
+	},
+	"dependencies": {
+		"astro": "^7.5.3",
+		"astro-agent-markdown": "link:..",
+		"gpt-tokenizer": "^4.1.2",
+		"vite": "^8.4.6"
+	}
+}

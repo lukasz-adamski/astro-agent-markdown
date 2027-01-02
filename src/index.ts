@@ -1,7 +1,8 @@
-import { createConverter, type MarkdownPage } from './core/converter.js';
-import { createPageUrl } from './core/urls.js';
-import { type AgentMarkdownOptions, resolveOptions } from './options.js';
+import { htmlToMarkdown as convert, type HtmlToMarkdownOptions } from './convert.js';
+import type { MarkdownPage } from './core/converter.js';
+import { resolveOptions } from './options.js';
 
+export type { HtmlToMarkdownOptions } from './convert.js';
 export type { MarkdownPage } from './core/converter.js';
 export type { PageMetadata } from './core/metadata.js';
 export { prefersMarkdown } from './core/negotiation.js';
@@ -23,34 +24,14 @@ export type {
 	TransformContext,
 } from './options.js';
 
-export type HtmlToMarkdownOptions = Pick<
-	AgentMarkdownOptions,
-	| 'contentSelector'
-	| 'removeSelectors'
-	| 'keepSelectors'
-	| 'defaultRemoveSelectors'
-	| 'includeNoindex'
-	| 'frontmatter'
-	| 'jsonLd'
-	| 'absoluteUrls'
-	| 'markdown'
-	| 'rehypePlugins'
-	| 'remarkPlugins'
-	| 'transform'
-> & {
-	/** URL of the page, used to resolve relative links. */
-	url?: string | URL;
-};
-
 /**
  * Converts an HTML document with the same pipeline as the integration.
  * Resolves to `null` for redirects, pages opted out with `data-markdown-ignore`
- * or `noindex` and pages where no content selector matches.
+ * or `noindex` and pages where no content selector matches. Rejects invalid
+ * options with the same messages as the integration.
  */
 export async function htmlToMarkdown(html: string, options: HtmlToMarkdownOptions = {}): Promise<MarkdownPage | null> {
 	const { url, ...rest } = options;
-	const { conversion, hooks } = resolveOptions(rest);
-	const pageUrl = url ? new URL(url) : createPageUrl('/', undefined);
-	const page = await createConverter(conversion, hooks)({ html, pathname: pageUrl.pathname, url: pageUrl });
-	return page && { markdown: page.markdown, metadata: page.metadata };
+	resolveOptions(rest);
+	return convert(html, options);
 }

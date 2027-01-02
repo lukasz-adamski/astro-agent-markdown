@@ -151,7 +151,9 @@ Zone rules can negotiate Markdown and add the missing `charset=utf-8` to `.md` a
 - [Configuration](docs/configuration.md): every option, what is removed and kept, hooks, and `htmlToMarkdown` for use outside the integration
 - [llms.txt](docs/llms-txt.md): sections, locales, several files and `llms-full.txt`
 - [Cloudflare](docs/cloudflare.md): Workers static assets and zone rules
+- [Starlight](docs/starlight.md): what happens to its components, and use with `starlight-llms-txt`
 - [On-demand pages and other hosts](docs/on-demand.md): response headers, dynamic routes, adapters, Vercel and Netlify
+- [Benchmark](benchmark/README.md): the output compared with other Astro integrations, including where this one falls short
 
 ## Contributing
 
