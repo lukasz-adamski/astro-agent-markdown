@@ -3,6 +3,7 @@
 ## Unreleased
 
 - New entry point `astro-agent-markdown/convert` with `htmlToMarkdown` for browsers and edge runtimes. It needs neither Node.js nor Astro.
+- `<video>` and `<audio>` without fallback text no longer become links without text. They are labelled with their `aria-label`, `title` or file name (`[intro.mp4](…)`). Players without a file to link to are removed, and inside of a link only the outer link is kept.
 - New guide: [use with Starlight and `starlight-llms-txt`](https://github.com/lukasz-adamski/astro-agent-markdown/blob/main/docs/starlight.md).
 - The README is shorter. The full reference moved to [`docs/`](https://github.com/lukasz-adamski/astro-agent-markdown/tree/main/docs), and the build log about the missing charset links to it.
 - Corrected the advice for Vercel: rewrites in `vercel.json` can't negotiate Markdown for prerendered pages, because static files take precedence. Use Routing Middleware.

@@ -3,6 +3,7 @@ import { select, selectAll } from 'hast-util-select';
 import { toString as hastToString } from 'hast-util-to-string';
 import { SKIP, visit } from 'unist-util-visit';
 import { findTabs, labelTabPanels, revealCollapsed } from './collapsed.js';
+import { labelMedia } from './media.js';
 import { MEDIA } from './selectors.js';
 import { separateAdjacent } from './spacing.js';
 import { resolveUrl } from './urls.js';
@@ -91,9 +92,10 @@ export function selectContent(
  * annotates highlighted code blocks with their language, drops heading
  * permalinks, turns asides into labelled blockquotes and definition lists into
  * `**term**: details` lines, drops links and formatting left empty after
- * cleanup, separates elements that styles set apart and resolves URLs.
+ * cleanup, labels video and audio, separates elements that styles set apart and resolves URLs.
  */
 export function normalizeContent(tree: Root, base: URL | undefined): void {
+	labelMedia(tree);
 	separateAdjacent(tree, { phrasing: PHRASING, isVisuallyHidden });
 	visit(tree, 'element', (node, index, parent) => {
 		if (HEADINGS.has(node.tagName)) {

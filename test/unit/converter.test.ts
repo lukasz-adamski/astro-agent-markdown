@@ -328,6 +328,48 @@ describe('page opt-out', () => {
 });
 
 describe('markup normalization', () => {
+	it.each([
+		[
+			'the accessible name',
+			'<video src="/a/i.mp4" aria-label="Product tour" title="Tour"></video>',
+			'[Product tour](/a/i.mp4 "Tour")',
+		],
+		['the title', '<audio src="/a/i.mp3" title="Episode 1"></audio>', '[Episode 1](/a/i.mp3 "Episode 1")'],
+		[
+			'the file name',
+			'<video controls><source src="/a/my%20tour.webm?v=1#t=5"><source src="/i.mp4"></video>',
+			'[my tour.webm](/a/my%20tour.webm?v=1#t=5)',
+		],
+		['the kind of media', '<video src="https://cdn.example.com/"></video>', '[video](https://cdn.example.com/)'],
+		[
+			'its fallback text',
+			'<video src="/i.mp4" title="Tour">Tour of the app</video>',
+			'[Tour of the app](/i.mp4 "Tour")',
+		],
+	])('labels video and audio with %s', async (_, media, expected) => {
+		expect(await convert(page(`<main>${media}</main>`))).toBe(`${expected}\n`);
+	});
+
+	it('describes the poster of a video', async () => {
+		const html = page('<main><video src="/i.mp4" poster="/p.jpg" aria-label="Product tour"></video></main>');
+		expect(await convert(html)).toBe('[![Product tour](/p.jpg)](/i.mp4)\n');
+	});
+
+	it('removes players without a file to link to', async () => {
+		const html = page(
+			'<main><p>Before</p><video></video><video src="data:video/mp4;base64,AAA"></video><p>After</p></main>',
+		);
+		expect(await convert(html)).toBe('Before\n\nAfter\n');
+	});
+
+	it('creates no links inside of links', async () => {
+		const html = page(`<main>
+			<p><a href="/a"><video src="/preview.mp4" muted loop></video> Case study</a></p>
+			<p><a href="/b"><video src="/preview.mp4" aria-label="Demo"></video></a></p>
+		</main>`);
+		expect(await convert(html)).toBe('[Case study](/a)\n\n[Demo](/b)\n');
+	});
+
 	it('keeps the language of Shiki and Prism code blocks', async () => {
 		const html = page(`<main>
 			<pre class="astro-code" data-language="ts"><code><span class="line">const a = 1;</span>
