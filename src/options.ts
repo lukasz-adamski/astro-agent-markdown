@@ -3,9 +3,9 @@ import { z } from 'astro/zod';
 import { selectAll } from 'hast-util-select';
 import type { Options as StringifyOptions } from 'remark-stringify';
 import type { PluggableList } from 'unified';
+import { resolveConversion } from './core/conversion.js';
 import type { PageMetadata } from './core/metadata.js';
 import { normalizePathname } from './core/routing.js';
-import { DEFAULT_CONTENT_SELECTORS, DEFAULT_KEEP_SELECTORS, DEFAULT_REMOVE_SELECTORS } from './core/selectors.js';
 
 /** Metadata fields that can be emitted as YAML frontmatter. */
 export type FrontmatterField = 'title' | 'description' | 'url' | 'image' | 'lang';
@@ -424,10 +424,6 @@ export interface ResolvedOptions {
 	middleware: boolean | 'auto';
 }
 
-export const DEFAULT_FRONTMATTER: FrontmatterField[] = ['title', 'description', 'url', 'image'];
-
-export const DEFAULT_MARKDOWN_FORMAT: MarkdownFormatOptions = { bullet: '-', rule: '-' };
-
 /** Error pages, including localized ones such as `/en/404`. */
 const ALWAYS_EXCLUDED = ['/404', '/500', '/*/404', '/*/500'];
 
@@ -568,25 +564,10 @@ export function resolveOptions(options: AgentMarkdownOptions = {}): ResolvedOpti
 		throw new Error(`[astro-agent-markdown] Invalid options:\n${describeIssues(result.error.issues).join('\n')}`);
 	}
 
-	const defaults = options.defaultRemoveSelectors !== false;
 	return {
 		include: options.include ?? ['**'],
 		exclude: [...ALWAYS_EXCLUDED, ...(options.exclude ?? [])],
-		conversion: {
-			contentSelectors: toArray(options.contentSelector ?? DEFAULT_CONTENT_SELECTORS),
-			removeSelectors: [...(defaults ? DEFAULT_REMOVE_SELECTORS : []), ...(options.removeSelectors ?? [])],
-			keepSelectors: [...(defaults ? DEFAULT_KEEP_SELECTORS : []), ...(options.keepSelectors ?? [])],
-			frontmatter: resolveFrontmatter(options.frontmatter),
-			includeNoindex: options.includeNoindex ?? false,
-			jsonLd: options.jsonLd ?? true,
-			absoluteUrls: options.absoluteUrls ?? true,
-			markdown: { ...DEFAULT_MARKDOWN_FORMAT, ...options.markdown },
-		},
-		hooks: {
-			rehypePlugins: options.rehypePlugins,
-			remarkPlugins: options.remarkPlugins,
-			transform: options.transform,
-		},
+		...resolveConversion(options),
 		outputPath: options.outputPath ?? 'sibling',
 		alternateLink: options.alternateLink ?? true,
 		llmsTxt: resolveLlmsTxt(options.llmsTxt),
@@ -643,19 +624,9 @@ function hasComplexArgument(value: string): boolean {
 	return false;
 }
 
-function toArray<T>(value: T | T[]): T[] {
-	return Array.isArray(value) ? value : [value];
-}
-
-function resolveFrontmatter(value: AgentMarkdownOptions['frontmatter']): FrontmatterField[] {
-	if (value === false) return [];
-	if (value === undefined || value === true) return DEFAULT_FRONTMATTER;
-	return [...new Set(value)];
-}
-
 function resolveLlmsTxt(value: AgentMarkdownOptions['llmsTxt']): ResolvedLlmsTxt[] {
 	if (!value) return [];
-	const resolved = toArray(value === true ? {} : value).map(({ locales, ...options }, index) => {
+	const resolved = [value === true ? {} : value].flat().map(({ locales, ...options }, index) => {
 		const path = Array.isArray(value) ? `llmsTxt.${index}` : 'llmsTxt';
 		return {
 			...resolveLlmsTxtEntry(options, path),

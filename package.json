@@ -40,6 +40,10 @@
 			"types": "./dist/cloudflare/worker.d.ts",
 			"default": "./dist/cloudflare/worker.js"
 		},
+		"./convert": {
+			"types": "./dist/convert.d.ts",
+			"default": "./dist/convert.js"
+		},
 		"./package.json": "./package.json"
 	},
 	"files": [

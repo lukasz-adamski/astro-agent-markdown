@@ -180,3 +180,11 @@ prefersMarkdown(request.headers.get('accept')); // boolean
 ```
 
 `htmlToMarkdown` takes the content and output options listed above. It resolves to `null` for pages that wouldn't get a Markdown version.
+
+In a browser or an edge runtime, import it from `astro-agent-markdown/convert`. This entry point needs neither Node.js nor Astro, and it doesn't validate the options:
+
+```js
+import { htmlToMarkdown } from 'astro-agent-markdown/convert';
+```
+
+In a Web Worker, let your bundler resolve the `worker` export condition before `browser`. Otherwise a dependency (`decode-named-character-reference`) expects `document`. With Vite, set `resolve.conditions` to `['worker', ...defaultClientConditions]`.
