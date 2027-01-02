@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - New entry point `astro-agent-markdown/convert` with `htmlToMarkdown` for browsers and edge runtimes. It needs neither Node.js nor Astro.
 - `<video>` and `<audio>` without fallback text no longer become links without text. They are labelled with their `aria-label`, `title` or file name (`[intro.mp4](…)`). Players without a file to link to are removed, and inside of a link only the outer link is kept.
