@@ -37,7 +37,7 @@ The integration tests build and serve the Astro projects in `test/fixtures/` and
 
 - Keep changes focused. Open an issue first for larger features.
 - Add or update tests for every behavior change.
-- Update the README when options or behavior change.
+- Update the README or `docs/` when options or behavior change.
 - Add a line to `CHANGELOG.md` under `## Unreleased` (create the heading if it's missing).
 - Make sure `pnpm lint`, `pnpm typecheck` and `pnpm test` pass.
 

@@ -23,7 +23,11 @@
 		"agents",
 		"seo",
 		"cloudflare",
-		"workers"
+		"workers",
+		"markdown-for-agents",
+		"content-negotiation",
+		"llms-txt",
+		"starlight"
 	],
 	"type": "module",
 	"sideEffects": false,
