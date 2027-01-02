@@ -24,7 +24,7 @@ The command builds the site once per integration, writes the generated Markdown 
 
 ### Kept content
 
-|  | `astro-agent-markdown` 0.3.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
+|  | `astro-agent-markdown` 0.4.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Inactive tab | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Name of a tab next to its content | ✓ | – | – | – | – |
@@ -38,7 +38,7 @@ The command builds the site once per integration, writes the generated Markdown 
 
 ### Structure
 
-|  | `astro-agent-markdown` 0.3.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
+|  | `astro-agent-markdown` 0.4.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Code block on its own lines | ✓ | – | ✓ | ✓ | ✓ |
 | Language of highlighted code | ✓ | – | – | ✓ | – |
@@ -53,22 +53,22 @@ The command builds the site once per integration, writes the generated Markdown 
 
 ### Left out
 
-|  | `astro-agent-markdown` 0.3.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
+|  | `astro-agent-markdown` 0.4.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Navigation inside `<main>` | ✓ | ✓ | – | ✓ | – |
 | Header and footer without `<main>` | ✓ | ✓ | – | ✓ | – |
 | Form labels and buttons | ✓ | – | – | – | – |
 | Plain `hidden` element | ✓ | – | – | – | – |
 | Decorative image (`alt=""`) | ✓ | – | – | – | – |
-| Links without text | – | ✓ | ✓ | ✓ | ✓ |
+| Links without text | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Links to tabs that only exist in the HTML | ✓ | – | – | – | – |
 
 ### Tokens
 
-| Page | HTML | `astro-agent-markdown` 0.3.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
+| Page | HTML | `astro-agent-markdown` 0.4.0 | `@puralex/astro-markdown-for-agents` 0.4.0 | `astro-llms-md` 3.0.4 | `astro-llms-txt` 1.0.1 | `astro-madao` 0.4.1 |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | `index` | 10952 | 187 | 151 | 202 | 201 | 168 |
-| `reference` | 720 | 274 | 205 | 241 | 243 | 215 |
+| `reference` | 720 | 278 | 205 | 241 | 243 | 215 |
 | `about` | 108 | 22 | 8 | 33 | 25 | 19 |
 
 <!-- results:end -->
@@ -78,7 +78,6 @@ Tokens are counted with the `o200k_base` encoding; other models count differentl
 ### Where `astro-agent-markdown` falls short
 
 - Text inside an inline `<svg>` is lost, because inline SVG elements are removed. Repeat it in a caption if it matters.
-- A `<video>` without fallback text becomes a link without text.
 - Embedded videos are lost, because `<iframe>` elements are removed. None of the compared integrations keep them by default. `keepSelectors: ['iframe']` turns them into links.
 
 ## Not in the tables

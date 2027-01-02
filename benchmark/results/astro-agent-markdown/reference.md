@@ -48,7 +48,7 @@ Yes, between workers.
 
 > Cache early.
 
-[](https://example.com/intro.mp4)
+[intro.mp4](https://example.com/intro.mp4)
 
 Price ~~$10~~ **$8**, H2O.
 
