@@ -29,8 +29,8 @@ describe('entry points', () => {
 		expect(imports.filter(isPlatformBound)).toEqual([]);
 	});
 
-	it('keeps packages out of the Cloudflare worker', () => {
-		expect([...runtimeImports(source('cloudflare/worker.ts'))]).toEqual([]);
+	it.each(['cloudflare/worker.ts', 'netlify/edge-function.ts'])('keeps packages out of %s', (path) => {
+		expect([...runtimeImports(source(path))]).toEqual([]);
 	});
 
 	it('detects the platform APIs of the integration', () => {

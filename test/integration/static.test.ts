@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'astro';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const root = fileURLToPath(new URL('../fixtures/static/', import.meta.url));
 const dist = new URL('../fixtures/static/dist/', import.meta.url);
@@ -59,7 +59,7 @@ describe('static build', () => {
 		expect(await read('draft/index.html')).not.toContain('text/markdown');
 	});
 
-	it('extends _headers for Cloudflare', async () => {
+	it('extends _headers for Cloudflare and Netlify', async () => {
 		expect(await read('_headers')).toBe(
 			[
 				'/_astro/*',
@@ -68,6 +68,10 @@ describe('static build', () => {
 				'# astro-agent-markdown',
 				'/*.md',
 				'  Content-Signal: ai-train=no, search=yes, ai-input=yes',
+				'',
+				'# astro-agent-markdown: HTML and Markdown share URLs',
+				'/*',
+				'  Vary: Accept',
 				'',
 			].join('\n'),
 		);
@@ -80,6 +84,36 @@ describe('static build', () => {
 				'"contentSignal":"ai-train=no, search=yes, ai-input=yes"});',
 		);
 		expect(await read('.assetsignore')).toBe('# astro-agent-markdown\n_worker.js\n');
+	});
+
+	it('emits a self-contained Netlify edge function', async () => {
+		const { default: edgeFunction, config } = await import(
+			new URL('../.netlify/v1/edge-functions/astro-agent-markdown/index.js', dist).href
+		);
+		expect(config).toMatchObject({ path: '/*', excludedPath: '/*.md', header: { accept: 'text/markdown' } });
+
+		const site = vi.fn(async (request: Request) =>
+			read(new URL(request.url).pathname.slice(1)).then(
+				(body) => new Response(body, { headers: { 'content-type': 'text/markdown' } }),
+				() => new Response('<h1>Not found</h1>', { status: 404, headers: { 'content-type': 'text/html' } }),
+			),
+		);
+		vi.stubGlobal('fetch', site);
+		try {
+			const get = (path: string, accept: string) =>
+				edgeFunction(new Request(`https://example.com${path}`, { headers: { accept } }));
+			const response = await get('/about/', 'text/markdown');
+			expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+			expect(response.headers.get('vary')).toBe('Accept');
+			expect(response.headers.get('content-signal')).toBe('ai-train=no, search=yes, ai-input=yes');
+			expect(await response.text()).toBe(await read('about.md'));
+			expect(await get('/private/', 'text/markdown')).toBeUndefined();
+			expect(site).toHaveBeenCalledTimes(2);
+			expect(await get('/about/', 'text/markdown;q=0.5, text/html')).toBeUndefined();
+			expect(site).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('generates llms.txt and llms-full.txt', async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New option `netlify`: writes an edge function that answers `Accept: text/markdown` on prerendered pages, and `_headers` rules for `Vary` and `Content-Signal`. See [Netlify](https://github.com/lukasz-adamski/astro-agent-markdown/blob/main/docs/netlify.md).
+
 ## 0.4.0
 
 - New entry point `astro-agent-markdown/convert` with `htmlToMarkdown` for browsers and edge runtimes. It needs neither Node.js nor Astro.

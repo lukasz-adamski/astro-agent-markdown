@@ -35,6 +35,7 @@ body:
         - astro dev
         - On-demand rendered pages (adapter)
         - Cloudflare Worker / _headers
+        - Netlify edge function / _headers
         - htmlToMarkdown()
     validations:
       required: true

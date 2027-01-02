@@ -16,6 +16,7 @@ describe('resolveOptions', () => {
 			contentNegotiation: true,
 			contentSignal: null,
 			cloudflare: null,
+			netlify: false,
 			middleware: 'auto',
 		});
 		expect(options.conversion.removeSelectors).toEqual(DEFAULT_REMOVE_SELECTORS);
@@ -139,6 +140,7 @@ describe('resolveOptions', () => {
 
 	it.each([
 		[{ cloudflare: { negotiation: 'proxy' } }, 'cloudflare.negotiation'],
+		[{ netlify: 'yes' }, 'netlify'],
 		[{ contentSignal: 'search=yes\nX-Injected: 1' }, 'contentSignal'],
 		[{ outputPath: 'flat' }, 'outputPath'],
 		[{ contentSelector: 'main >' }, 'Invalid CSS selector: main >'],

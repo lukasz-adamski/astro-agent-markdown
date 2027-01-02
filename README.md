@@ -67,7 +67,7 @@ Starlight components such as tabs, asides and file trees are converted too. Cont
 - **Agent-friendly output.** YAML frontmatter from `<meta>` tags, absolute URLs, GFM tables, code fences with languages, and JSON-LD.
 - **Discoverable.** `<link rel="alternate" type="text/markdown">` in every page, plus an optional [`llms.txt`](docs/llms-txt.md).
 - **Configurable.** You choose the pages, the main content and the elements to remove. There are also rehype/remark plugins and a final `transform` hook.
-- **Works in dev, on demand and on Cloudflare**, with content negotiation.
+- **Works in dev, on demand, on Cloudflare and on Netlify**, with content negotiation.
 
 ## Installation
 
@@ -100,6 +100,7 @@ Requires Astro 6 or 7 and Node.js 22.12 or later.
 | --- | --- | --- | --- |
 | `astro build` (prerendered pages) | static file | needs a server or edge rule ([details](docs/on-demand.md#content-negotiation-on-static-hosts)) | yes |
 | `astro build` with `cloudflare` | static file | yes, with the generated Worker ([see below](#cloudflare-workers)) | yes |
+| `astro build` with `netlify` | static file | yes, with the generated edge function ([see below](#netlify)) | yes |
 | `astro dev` | yes | yes | yes |
 | On-demand pages (`middleware`) | yes | yes | no ([details](docs/on-demand.md#hooks-and-on-demand-pages)) |
 
@@ -109,7 +110,7 @@ Requires Astro 6 or 7 and Node.js 22.12 or later.
 # Static file (works on any host)
 curl https://example.com/docs/install.md
 
-# Content negotiation (dev server, on-demand pages, Cloudflare Worker)
+# Content negotiation (dev server, on-demand pages, Cloudflare Worker, Netlify edge function)
 curl https://example.com/docs/install/ -H "Accept: text/markdown"
 ```
 
@@ -129,6 +130,7 @@ The defaults work for most sites. These are the options you're most likely to ne
 | `llmsTxt` | `false` | Generate `/llms.txt`, and optionally `llms-full.txt`. |
 | `contentSignal` | `false` | Add a [`Content-Signal`](https://contentsignals.org) header to Markdown responses. |
 | `cloudflare` | `false` | Write the deployment files for Cloudflare Workers. |
+| `netlify` | `false` | Write the deployment files for Netlify. |
 | `middleware` | `'auto'` | Serve Markdown for on-demand pages. Set it to `true` in static projects with an adapter. |
 
 ```js
@@ -148,13 +150,18 @@ With `cloudflare: true`, a static build writes a small Worker that answers `Acce
 
 Zone rules can negotiate Markdown and add the missing `charset=utf-8` to `.md` and `.txt` files. See [Without a Worker](docs/cloudflare.md#without-a-worker).
 
+## Netlify
+
+With `netlify: true`, the build writes an edge function that answers `Accept: text/markdown` from the static files. It doesn't run for browsers, and needs no further setup. See [Netlify](docs/netlify.md).
+
 ## Documentation
 
 - [Configuration](docs/configuration.md): every option, what is removed and kept, hooks, and `htmlToMarkdown` for use outside the integration
 - [llms.txt](docs/llms-txt.md): sections, locales, several files and `llms-full.txt`
 - [Cloudflare](docs/cloudflare.md): Workers static assets and zone rules
+- [Netlify](docs/netlify.md): the generated edge function and how to check a deployment
 - [Starlight](docs/starlight.md): what happens to its components, and use with `starlight-llms-txt`
-- [On-demand pages and other hosts](docs/on-demand.md): response headers, dynamic routes, adapters, Vercel and Netlify
+- [On-demand pages and other hosts](docs/on-demand.md): response headers, dynamic routes, adapters and Vercel
 - [Benchmark](benchmark/README.md): the output compared with other Astro integrations, including where this one falls short
 
 ## Contributing
