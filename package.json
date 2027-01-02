@@ -24,6 +24,7 @@
 		"seo",
 		"cloudflare",
 		"workers",
+		"netlify",
 		"markdown-for-agents",
 		"content-negotiation",
 		"llms-txt",

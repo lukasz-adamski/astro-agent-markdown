@@ -1,6 +1,7 @@
 import type { AstroConfig, AstroIntegration } from 'astro';
 import { writeCloudflareFiles } from './build/cloudflare.js';
 import { generateMarkdown } from './build/generate.js';
+import { writeNetlifyFiles } from './build/netlify.js';
 import { createRequestHandler, type HandlerConfig } from './core/http.js';
 import { createDevMiddleware } from './dev/middleware.js';
 import {
@@ -106,6 +107,16 @@ export default function agentMarkdown(userOptions: AgentMarkdownOptions = {}): A
 						contentSignal: options.contentSignal,
 						contentNegotiation: options.contentNegotiation,
 						buildOutput,
+						logger,
+					});
+				}
+				if (options.netlify) {
+					await writeNetlifyFiles({
+						dir,
+						root: config.root,
+						routing: handlerConfig,
+						contentSignal: options.contentSignal,
+						contentNegotiation: options.contentNegotiation,
 						logger,
 					});
 				}

@@ -349,6 +349,12 @@ export interface AgentMarkdownOptions {
 	 */
 	cloudflare?: boolean | CloudflareOptions;
 	/**
+	 * Deployment files for Netlify: an edge function in `.netlify/v1/edge-functions/`
+	 * answering `Accept: text/markdown`, and `_headers` rules.
+	 * @default false
+	 */
+	netlify?: boolean;
+	/**
 	 * Inject middleware and a `/[...path].md` route serving Markdown for
 	 * on-demand rendered pages. `'auto'` enables them for `output: 'server'`.
 	 * Set `true` when a static project with an adapter has on-demand pages;
@@ -421,6 +427,7 @@ export interface ResolvedOptions {
 	contentNegotiation: boolean;
 	contentSignal: string | null;
 	cloudflare: Required<CloudflareOptions> | null;
+	netlify: boolean;
 	middleware: boolean | 'auto';
 }
 
@@ -550,6 +557,7 @@ const optionsSchema = z
 				.partial()
 				.strict(),
 		]),
+		netlify: z.boolean(),
 		middleware: z.union([z.boolean(), z.literal('auto')]),
 	})
 	.partial()
@@ -574,6 +582,7 @@ export function resolveOptions(options: AgentMarkdownOptions = {}): ResolvedOpti
 		contentNegotiation: options.contentNegotiation ?? true,
 		contentSignal: resolveContentSignal(options.contentSignal),
 		cloudflare: resolveCloudflare(options.cloudflare),
+		netlify: options.netlify ?? false,
 		middleware: options.middleware ?? 'auto',
 	};
 }

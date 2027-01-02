@@ -6,6 +6,7 @@ import type { AstroIntegrationLogger } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeCloudflareFiles } from '../../src/build/cloudflare.js';
 import { generateMarkdown, injectAlternateLink } from '../../src/build/generate.js';
+import { writeNetlifyFiles } from '../../src/build/netlify.js';
 import type { RoutingConfig } from '../../src/core/routing.js';
 import agentMarkdown from '../../src/integration.js';
 import { resolveOptions } from '../../src/options.js';
@@ -141,6 +142,24 @@ describe('writeCloudflareFiles', () => {
 		});
 		await expect(read('_headers')).rejects.toThrow();
 		expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('without `charset=utf-8`'));
+	});
+});
+
+describe('writeNetlifyFiles', () => {
+	it('removes the edge function when content negotiation is disabled', async () => {
+		const file = '.netlify/v1/edge-functions/astro-agent-markdown/index.js';
+		await write(file, '');
+		await writeNetlifyFiles({
+			dir,
+			root: dir,
+			routing: { base: '/', trailingSlash: 'ignore', buildFormat: 'directory', outputPath: 'sibling' },
+			contentSignal: 'search=yes',
+			contentNegotiation: false,
+			logger,
+		});
+		await expect(read(file)).rejects.toThrow();
+		expect(await read('_headers')).toBe('# astro-agent-markdown\n/*.md\n  Content-Signal: search=yes\n');
+		expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('contentNegotiation'));
 	});
 });
 

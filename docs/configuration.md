@@ -10,6 +10,7 @@ All options of the integration, except those of [`llms.txt`](llms-txt.md).
 - [Output](#output)
 - [Server](#server)
 - [Cloudflare](#cloudflare)
+- [Netlify](#netlify)
 - [Hooks](#hooks)
 - [Existing files](#existing-files)
 - [Programmatic API](#programmatic-api)
@@ -127,7 +128,7 @@ How frontmatter fields are filled:
 
 | Option               | Type                               | Default  | Description                                                                                                                                       |
 | -------------------- | ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contentNegotiation` | `boolean` | `true` | Serve Markdown for `Accept: text/markdown` in dev, on on-demand pages and in the generated Cloudflare Worker. |
+| `contentNegotiation` | `boolean` | `true` | Serve Markdown for `Accept: text/markdown` in dev, on on-demand pages, in the generated Cloudflare Worker and in the Netlify edge function. |
 | `contentSignal`      | `false \| string \| ContentSignal` | `false`  | Add a [`Content-Signal`](https://contentsignals.org) header to Markdown responses, for example `{ aiTrain: false, search: true, aiInput: true }`. |
 | `middleware` | `boolean \| 'auto'` | `'auto'` | Inject the on-demand middleware and the `/[...path].md` route. `'auto'` does this for `output: 'server'`. See [On-demand pages in static projects](on-demand.md#on-demand-pages-in-static-projects). |
 
@@ -141,6 +142,14 @@ How frontmatter fields are filled:
 | `cloudflare.negotiation` | `'rewrite' \| 'redirect'` | `'rewrite'` | `'rewrite'` serves the Markdown at the page URL. `'redirect'` sends a `302` to the `.md` URL. |
 
 See [Cloudflare](cloudflare.md) for the Wrangler setup.
+
+## Netlify
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `netlify` | `boolean` | `false` | Write an edge function that answers `Accept: text/markdown` with the page's Markdown file, and `_headers` rules for `Vary` and `Content-Signal`. |
+
+See [Netlify](netlify.md) for the details.
 
 ## Hooks
 

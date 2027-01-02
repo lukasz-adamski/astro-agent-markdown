@@ -11,6 +11,7 @@ export default defineConfig({
 			llmsTxt: { full: true },
 			contentSignal: { aiTrain: false, search: true, aiInput: true },
 			cloudflare: true,
+			netlify: true,
 			transform: (markdown, { pathname }) => (pathname === '/about' ? `${markdown}\n<!-- transformed -->\n` : markdown),
 		}),
 	],
