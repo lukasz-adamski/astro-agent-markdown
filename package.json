@@ -4,7 +4,7 @@
 	"description": "Astro integration that serves a clean Markdown version of every page to AI agents: static .md files, content negotiation and llms.txt.",
 	"author": "Łukasz Adamski (https://github.com/lukasz-adamski)",
 	"license": "MIT",
-	"homepage": "https://github.com/lukasz-adamski/astro-agent-markdown#readme",
+	"homepage": "https://lukasz-adamski.github.io/astro-agent-markdown/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/lukasz-adamski/astro-agent-markdown.git"

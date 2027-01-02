@@ -8,6 +8,8 @@ An Astro integration that gives every page a clean Markdown version for AI agent
 
 Pages stay as they are for people. Agents get the same content without navigation, scripts, styles or layout markup: fewer tokens, less noise. The idea comes from Cloudflare's [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/). This integration does the same thing inside Astro, so it doesn't depend on where you host.
 
+**[Try it in your browser](https://lukasz-adamski.github.io/astro-agent-markdown/)**: paste the HTML of a page and see its Markdown.
+
 ```
 /docs/install/      → HTML for browsers
 /docs/install.md    → Markdown for agents
